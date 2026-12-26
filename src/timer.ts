@@ -1,55 +1,61 @@
 import { useEffect, useState } from 'react'
-import { update, useStore, type TimerState } from './store'
+import { update, useStore, type State } from './store'
 
 /**
- * Timers are stored as an end timestamp, so they stay correct after a refresh
- * (and while the tab sleeps). Nothing counts ticks.
+ * A running timer is stored as the time it ends, so it stays correct after a
+ * refresh or while the tab sleeps. Nothing counts ticks.
  */
-export const fresh = (ms: number): TimerState => ({ endsAt: null, remaining: ms })
+export const MIN = 60_000
 
-export function msLeft(t: TimerState | undefined, fallback: number, at = Date.now()): number {
-  if (!t) return fallback
-  return t.endsAt ? Math.max(0, t.endsAt - at) : t.remaining
+const left = (s: State, id: string, total: number) => {
+  const t = s.timers[id]
+  if (!t) return total
+  return t.endsAt ? Math.max(0, t.endsAt - Date.now()) : t.remaining
 }
 
-export function formatClock(ms: number): string {
-  const s = Math.ceil(ms / 1000)
-  const m = Math.floor(s / 60)
-  return `${m}:${String(s % 60).padStart(2, '0')}`
-}
-
-export function startTimer(id: string, ms: number) {
+/** Starts, or resumes from where it was paused. A finished timer starts again. */
+export function startTimer(id: string, total: number) {
   update((s) => {
-    const cur = s.timers[id]
-    const left = cur ? (cur.endsAt ? Math.max(0, cur.endsAt - Date.now()) : cur.remaining) : ms
-    s.timers[id] = { endsAt: Date.now() + (left > 0 ? left : ms), remaining: 0 }
+    s.timers[id] = { endsAt: Date.now() + (left(s, id, total) || total), remaining: 0 }
   })
 }
 
 export function pauseTimer(id: string) {
   update((s) => {
-    const cur = s.timers[id]
-    if (cur?.endsAt) s.timers[id] = { endsAt: null, remaining: Math.max(0, cur.endsAt - Date.now()) }
+    const t = s.timers[id]
+    if (t?.endsAt && t.endsAt > Date.now()) s.timers[id] = { endsAt: null, remaining: t.endsAt - Date.now() }
   })
 }
 
-export function resetTimer(id: string, ms: number) {
+export function clearTimer(id: string) {
   update((s) => {
-    s.timers[id] = fresh(ms)
+    delete s.timers[id]
   })
 }
 
-/** Live view of one timer, ticking while it runs. */
-export function useTimer(id: string, ms: number) {
-  const t = useStore().timers[id]
+export function clock(ms: number): string {
+  const s = Math.ceil(ms / 1000)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** Live view of a timer. Re-renders while it runs. */
+export function useTimer(id: string, total: number) {
+  const s = useStore()
   const [, tick] = useState(0)
-  const armed = !!t?.endsAt
-  const left = msLeft(t, ms)
-  const finished = armed && left === 0
+  const ms = left(s, id, total)
+  const armed = !!s.timers[id]?.endsAt
+  const running = armed && ms > 0
   useEffect(() => {
-    if (!armed || finished) return
-    const i = setInterval(() => tick((n) => n + 1), 250)
+    if (!running) return
+    const i = setInterval(() => tick((n) => n + 1), 200)
     return () => clearInterval(i)
-  }, [armed, finished])
-  return { left, running: armed && !finished, finished, started: !!t }
+  }, [running])
+  return {
+    ms,
+    text: clock(ms),
+    running,
+    finished: armed && ms === 0,
+    paused: !!s.timers[id] && !armed,
+    done: 1 - ms / total,
+  }
 }

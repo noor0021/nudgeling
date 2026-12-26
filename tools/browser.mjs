@@ -1,0 +1,16 @@
+import { chromium } from 'playwright'
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+export const URL = process.env.URL ?? 'http://localhost:5173/'
+
+/** Playwright's own browser if installed, else any Chromium already in its cache (or $CHROME). */
+export async function launch() {
+  const cache = join(process.env.HOME ?? '', 'Library/Caches/ms-playwright')
+  const cached = (existsSync(cache) ? readdirSync(cache) : [])
+    .filter((d) => /^chromium-\d+$/.test(d))
+    .map((d) => join(cache, d, 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'))
+    .find(existsSync)
+  const executablePath = process.env.CHROME ?? (existsSync(chromium.executablePath()) ? undefined : cached)
+  return chromium.launch({ executablePath })
+}

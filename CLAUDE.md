@@ -10,21 +10,22 @@ spacing, wording and artwork. Do not redesign or add a style of our own. Where t
 If this file or older code conflicts with the build prompt, the prompt wins.
 
 ## Rules
-- Phone size 390x844; on desktop, centered in a phone frame. Demo buttons sit outside the frame:
-  Next morning, Come back after 5 days, Start over.
-- Fonts: Fraunces 600 for headings, Nunito Sans for everything else (self-hosted via @fontsource).
+- Phone size 390x844. On desktop, centered in a phone frame that shrinks with short windows. At 480px wide or less the
+  app fills the screen. Demo buttons sit outside the frame: Next morning, Come back after 5 days, Start over.
+- Fonts: Fraunces 600 for headings, Nunito Sans 500 and 700 for everything else (self-hosted via @fontsource).
 - No guilt: no overdue, no red, no broken streaks. Missed days change nothing.
 - Biscuit blinks and wags gently. Respect `prefers-reduced-motion`.
-- Timers store an end timestamp (`src/timer.ts`) so they stay correct after refresh. All data lives in localStorage (`src/store.ts`).
+- Timers store an end timestamp so they stay correct after a refresh. All data lives in localStorage.
 - Last nav tab is labelled "Safe" on every screen.
 - Energy is asked once a day. Low shows 3 tasks, Okay 5, High 8; the rest are "resting", never overdue.
-- One bone per task per day. Bones in the collection never reset (12 slots, kennel at 12).
+- One bone per task per day, given on Start. Bones never reset (12 slots, new kennel at 12).
 
 ## Layout
-- `src/store.ts` state + localStorage + demo clock (`dayOffset`); `src/timer.ts` timestamp timers.
-- `src/components/` Biscuit (one reusable SVG), Bone, Scenery (Hills, Sun), Nav.
-- `src/screens/` one file per screen. `tools/shot.mjs` and `tools/compare.mjs` screenshot the app at 390x844 and
-  put it beside a PDF page (render pages with PDFKit/pdftoppm into a scratch folder).
+- `src/store.ts` state, localStorage, demo clock (`dayOffset`), days-away check. `src/actions.ts` every rule and change.
+  `src/timer.ts` timers. `src/audio.ts` generated music.
+- `src/components/Scene.tsx` places hills, Biscuit and props using the y values of the PDF page. A `Stage` is the free
+  space between content; it stretches with the phone, so 844px matches the PDF and other heights still work.
+- `src/components/` also has Biscuit and Bone (one SVG each), Page/Header, Nav. `src/screens/` has one file per screen.
 
 ## Colors
 Text #3D405B, paper #FFFDF8, green #4F6F5A, hills #DCEBD9 / #C9DFC8, sun #F8E3A1, input border #9C8FC4.
@@ -33,4 +34,7 @@ Tiles: lavender #E8E2F6, yellow #FBF0CC, pink #F8DCD5, blue #DDEAF3, green #DCEB
 Biscuit: fur #E6BC8E, ears #B98560, muzzle/belly #FBF0E0, paws/tail #D9A97A, collar #8FA8C8, tag #F8E3A1.
 
 ## Commands
-`npm run dev` (port 5173), `npm run build` (tsc + vite).
+- `npm run dev` (port 5173), `npm run build` (tsc + vite).
+- `npm test` (dev server running): every rule, plus every screen at 10 sizes. `node tools/test.mjs <words>` runs some.
+- `node tools/compare.mjs <pdf pages dir> <out dir>`: side by side and pixel diff against the PDF pages
+  (p1.png to p13.png at 780x1688, rendered in sRGB).

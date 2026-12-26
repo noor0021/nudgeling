@@ -1,21 +1,23 @@
-export type Tab = 'today' | 'tools' | 'bones' | 'safe'
+import { go } from '../actions'
+import type { RouteName } from '../store'
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'today', label: 'Today' },
-  { id: 'tools', label: 'Tools' },
-  { id: 'bones', label: 'Bones' },
-  { id: 'safe', label: 'Safe' },
+const TABS: { name: RouteName; label: string }[] = [
+  { name: 'today', label: 'Today' },
+  { name: 'tools', label: 'Tools' },
+  { name: 'bones', label: 'Bones' },
+  { name: 'safe', label: 'Safe' },
 ]
 
-export function Nav({ active, onGo }: { active: Tab; onGo: (t: Tab) => void }) {
+export function Nav({ active }: { active: RouteName }) {
   return (
     <nav className="nav" aria-label="Main">
       {TABS.map((t) => (
         <button
-          key={t.id}
-          className={`nav-tab${t.id === active ? ' is-active' : ''}`}
-          aria-current={t.id === active ? 'page' : undefined}
-          onClick={() => onGo(t.id)}
+          key={t.name}
+          type="button"
+          className={t.name === active ? 'nav-tab is-active' : 'nav-tab'}
+          aria-current={t.name === active ? 'page' : undefined}
+          onClick={() => go({ name: t.name })}
         >
           {t.label}
         </button>

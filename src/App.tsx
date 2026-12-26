@@ -1,43 +1,110 @@
-import { useState } from 'react'
-import { Nav, type Tab } from './components/Nav'
-import { StyleGuide } from './screens/StyleGuide'
-import { dayKey, resetAll, update, useStore } from './store'
+import { useEffect, useState, type ReactElement } from 'react'
+import { energyToday } from './actions'
+import { Nav } from './components/Nav'
+import { Bones } from './screens/Bones'
+import { Buddy } from './screens/Buddy'
+import { Down } from './screens/Down'
+import { Dump } from './screens/Dump'
+import { Energy } from './screens/Energy'
+import { Focus } from './screens/Focus'
+import { Habits } from './screens/Habits'
+import { JustTwo } from './screens/JustTwo'
+import { Pick } from './screens/Pick'
+import { Safe } from './screens/Safe'
+import { TaskForm } from './screens/TaskForm'
+import { Today } from './screens/Today'
+import { Tools } from './screens/Tools'
+import { Welcome } from './screens/Welcome'
+import { arrive, skipDays, startOver, today, update, useStore, type Route, type RouteName, type State } from './store'
 
-const DAY = 86400000
+/** Which nav tab is lit on each screen. Screens not listed have no nav, as in the PDF. */
+const TAB: Partial<Record<RouteName, RouteName>> = {
+  today: 'today', bones: 'bones', safe: 'safe', tools: 'tools', down: 'tools', focus: 'tools',
+  dump: 'tools', habits: 'tools', buddy: 'tools', pick: 'tools', welcome: 'tools',
+}
+
+function screenFor(s: State): { key: string; el: ReactElement; tab?: RouteName } {
+  const { name, id, tiny } = s.route
+  const task = s.tasks.find((t) => t.id === id)
+
+  // The day starts with the energy question. A tiny step from "Good to see you" can come first.
+  if (!energyToday(s) && !['welcome', 'just2', 'taskform'].includes(name)) return { key: 'energy', el: <Energy /> }
+
+  if (name === 'just2' && task) return { key: `just2-${id}`, el: <JustTwo task={task} tiny={!!tiny} /> }
+  if (name === 'taskform') return { key: `form-${id ?? 'new'}`, el: <TaskForm task={task} /> }
+
+  const screens: Partial<Record<RouteName, ReactElement>> = {
+    bones: <Bones />, safe: <Safe />, tools: <Tools />, down: <Down />, focus: <Focus />, dump: <Dump />,
+    habits: <Habits />, buddy: <Buddy />, pick: <Pick />, welcome: <Welcome />,
+  }
+  const el = screens[name]
+  return el ? { key: name, el, tab: TAB[name] } : { key: 'today', el: <Today />, tab: 'today' }
+}
+
+const same = (a: Route, b: Route | undefined) => !!b && a.name === b.name && a.id === b.id && !!a.tiny === !!b.tiny
+
+/** Lets the browser and phone Back button move between screens. */
+function useBackButton(route: Route) {
+  useEffect(() => {
+    const current = (history.state as { route?: Route } | null)?.route
+    if (!current) history.replaceState({ route }, '')
+    else if (!same(route, current)) history.pushState({ route }, '')
+  }, [route])
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const to = (e.state as { route?: Route } | null)?.route
+      if (to) update((s) => void (s.route = to))
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+}
+
+/** Notices a new day, or a return after days away, while the page stays open. */
+function useNewDay() {
+  const [, setDay] = useState(today)
+  useEffect(() => {
+    let day = today()
+    const check = () => {
+      if (document.hidden || today() === day) return
+      day = today()
+      arrive()
+      setDay(day)
+    }
+    const i = setInterval(check, 30_000)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearInterval(i)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [])
+}
 
 export function App() {
   const s = useStore()
-  const [tab, setTab] = useState<Tab>('today')
-  void s
+  useBackButton(s.route)
+  useNewDay()
+  const { key, el, tab } = screenFor(s)
 
   return (
-    <div className="stage">
+    <div className="desk">
       <div className="phone">
-        <StyleGuide />
-        <Nav active={tab} onGo={setTab} />
+        <div key={key} className="screen">
+          {el}
+        </div>
+        {tab && <Nav active={tab} />}
       </div>
-      <div className="demo" aria-label="Demo controls">
-        <button
-          onClick={() =>
-            update((st) => {
-              st.dayOffset += 1
-              st.lastVisit = dayKey(Date.now() + st.dayOffset * DAY)
-            })
-          }
-        >
+      <aside className="demo" aria-label="Demo buttons">
+        <button type="button" onClick={() => skipDays(1)}>
           Next morning
         </button>
-        <button
-          onClick={() =>
-            update((st) => {
-              st.dayOffset += 5
-            })
-          }
-        >
+        <button type="button" onClick={() => skipDays(5)}>
           Come back after 5 days
         </button>
-        <button onClick={resetAll}>Start over</button>
-      </div>
+        <button type="button" onClick={startOver}>
+          Start over
+        </button>
+      </aside>
     </div>
   )
 }

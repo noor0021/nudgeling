@@ -1,22 +1,21 @@
 @import '@fontsource/fraunces/600.css';
-@import '@fontsource/nunito-sans/400.css';
-@import '@fontsource/nunito-sans/600.css';
+@import '@fontsource/nunito-sans/500.css';
 @import '@fontsource/nunito-sans/700.css';
-@import '@fontsource/nunito-sans/800.css';
 
+/* All sizes below are measured from docs/design.pdf at 390x844. */
 :root {
   --text: #3d405b;
   --paper: #fffdf8;
   --green: #4f6f5a;
+  --green-line: #6e9479;
   --hill-light: #dcebd9;
   --hill-dark: #c9dfc8;
-  --sun: #f8e3a1;
-  --input-border: #9c8fc4;
+  --line: #9c8fc4;
 
-  --bg-sky: #eaf4f8; /* Energy, Tiny habits, Good to see you */
-  --bg-meadow: #f3f7ef; /* Today, Brain dump, Pick for me */
-  --bg-cream: #fbf6e9; /* Just 2 minutes, Focus time, Study buddy */
-  --bg-linen: #f6f4ec; /* Collection, Toolbox */
+  --bg-sky: #eaf4f8;
+  --bg-meadow: #f3f7ef;
+  --bg-cream: #fbf6e9;
+  --bg-linen: #f6f4ec;
   --bg-safe: #e9e6f4;
   --bg-down: #eeeaf6;
 
@@ -25,278 +24,962 @@
   --tile-pink: #f8dcd5;
   --tile-blue: #ddeaf3;
   --tile-green: #dcebd9;
+  --tile-paper: #fffdf8;
 
-  --font-head: 'Fraunces', Georgia, serif;
-  --font-body: 'Nunito Sans', system-ui, sans-serif;
+  --head: 'Fraunces', Georgia, serif;
+  --body: 'Nunito Sans', system-ui, sans-serif;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
 }
 html,
-body {
-  margin: 0;
+body,
+#root {
   height: 100%;
 }
 body {
-  font-family: var(--font-body);
+  margin: 0;
+  font: 500 16px/24px var(--body);
   color: var(--text);
-  background: #e9ebe4;
-  -webkit-font-smoothing: antialiased;
+  background: #e6ebe2;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
 }
 button,
 input,
 textarea {
   font: inherit;
   color: inherit;
+  margin: 0;
 }
 button {
   border: 0;
+  padding: 0;
   background: none;
   cursor: pointer;
-  padding: 0;
+  touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid var(--input-border);
+  outline: 3px solid var(--line);
   outline-offset: 2px;
 }
 
-/* ---------- stage + phone frame ---------- */
-.stage {
+/* ---------- desk + phone ---------- */
+.desk {
   min-height: 100%;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
+  align-content: center;
   justify-content: center;
-  gap: 18px;
-  padding: 24px 12px;
+  gap: 20px 32px;
+  padding: 16px;
 }
 .phone {
+  container: phone / size;
   position: relative;
-  width: 390px;
-  height: 844px;
-  overflow: hidden;
-  border-radius: 44px;
-  border: 10px solid #2f3144;
-  box-sizing: content-box;
-  background: var(--bg-meadow);
   flex: none;
+  box-sizing: content-box;
+  width: 390px;
+  /* Shorter windows get a shorter phone, so it always fits on screen. */
+  height: clamp(480px, 100dvh - 52px, 844px);
+  border: 10px solid #3d405b;
+  border-radius: 54px;
+  overflow: hidden;
+  background: var(--bg-meadow);
 }
-@media (max-width: 430px) {
-  .stage {
-    padding: 0;
-    gap: 0;
-    justify-content: flex-start;
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.demo button {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+}
+@media (max-width: 680px) {
+  .demo {
+    flex-flow: row wrap;
+    justify-content: center;
   }
   .phone {
+    height: clamp(480px, 100dvh - 106px, 844px);
+  }
+}
+/* On a real phone the app is the whole screen, with no frame and no demo buttons. */
+@media (max-width: 480px), (max-height: 480px) {
+  .desk {
+    padding: 0;
+    height: 100dvh;
+    min-height: 0;
+    flex-wrap: nowrap;
+  }
+  .phone {
+    width: 100%;
+    max-width: 560px;
+    height: 100%;
     border: 0;
     border-radius: 0;
-    width: 100vw;
-    height: 100dvh;
   }
   .demo {
     display: none;
   }
 }
 
-.demo {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.demo button {
-  font-size: 13px;
-  font-weight: 700;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid #cfd3c6;
-}
-
-/* ---------- screen ---------- */
-.screen {
+/* ---------- page ---------- */
+.screen,
+.page {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: var(--bg-meadow);
 }
-.screen > .content {
-  position: absolute;
-  inset: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 0 20px 110px;
+.page {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
 }
-.screen > .content::-webkit-scrollbar {
+.page::-webkit-scrollbar {
   display: none;
 }
-.hills {
-  position: absolute;
-  left: 0;
-  pointer-events: none;
+.page-inner {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: clip; /* unlike hidden, lets .is-sticky work */
 }
-.sun {
-  position: absolute;
-  pointer-events: none;
+.page-inner > * {
+  flex: none;
 }
-.on-top {
+.page-inner > :not(.stage, .sun) {
   position: relative;
   z-index: 1;
 }
 
+.fade {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 0;
+  height: 128px;
+  pointer-events: none;
+  background: linear-gradient(transparent, currentColor 45%);
+}
+.screen:has(+ .nav) .fade {
+  display: block;
+}
+
+/* ---------- scenery ---------- */
+.page-inner > .stage {
+  position: relative;
+}
+.hill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.hill svg {
+  display: block;
+  width: 100%;
+  height: 72px;
+}
+.hill div {
+  height: 1600px;
+  margin-top: -1px;
+}
+.puppy,
+.prop,
+.sun {
+  position: absolute;
+  pointer-events: none;
+}
+.prop {
+  transform: translate(-50%, -50%);
+}
+.prop svg,
+.bone,
+.biscuit {
+  display: block;
+  overflow: visible;
+}
+
 /* ---------- type ---------- */
+.header {
+  padding-left: 24px;
+  padding-right: 24px;
+}
 .title {
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: 30px;
-  line-height: 1.17;
-  margin: 0;
-  padding: 0 4px;
-  letter-spacing: -0.2px;
+  font: 600 30px/36px var(--head);
 }
 .subtitle {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.35;
-  margin: 8px 0 0;
-  padding: 0 4px;
+  margin-top: 11px;
+}
+.one-line-sub .subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .small {
   font-size: 14px;
-  font-weight: 600;
+  line-height: 20px;
 }
-.back {
-  font-size: 16px;
-  font-weight: 800;
-  padding: 4px;
-  margin-left: 0;
+.label {
+  display: block;
+  font-weight: 700;
+}
+.optional {
+  font-weight: 500;
+  font-size: 14px;
+}
+.row-name {
+  font-weight: 700;
+}
+.note {
+  padding: 0 24px;
+  text-align: center;
+  font-size: 15px;
 }
 
-/* ---------- buttons + cards ---------- */
+/* ---------- buttons ---------- */
 .btn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 56px;
-  border-radius: 999px;
-  font-weight: 800;
+  min-height: 56px;
+  padding: 2px 20px 0;
+  border-radius: 28px;
+  font-weight: 700;
   font-size: 17px;
   background: var(--paper);
-  color: var(--text);
-  text-align: center;
 }
 .btn-primary {
   background: var(--green);
   color: var(--paper);
 }
 .btn-outline {
-  background: var(--paper);
-  border: 2px solid #7a9a84;
-  color: var(--text);
+  min-height: 48px;
+  padding-top: 0;
+  border: 2px solid var(--green-line);
+  border-radius: 24px;
+  font-size: 16px;
 }
-.btn:active {
-  transform: scale(0.985);
+.btn-48 {
+  min-height: 48px;
+  padding-top: 0;
+  border-radius: 24px;
+  font-size: 16px;
+}
+.r24 {
+  border-radius: 24px;
+}
+.r28 {
+  border-radius: 28px;
+}
+.fs16 {
+  padding-top: 0;
+  font-size: 16px;
+}
+.link {
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.link-centre {
+  align-self: center;
+  margin: 0;
+  padding: 12px 16px;
+}
+.chip {
+  flex: none;
+  height: 44px;
+  padding: 2px 14px 0;
+  border-radius: 22px;
+  background: var(--hill-light);
+  font-size: 14px;
+  font-weight: 700;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.m24 {
+  margin: 0 24px;
+}
+.stack-bottom {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 108px;
 }
 .card {
   background: var(--paper);
   border-radius: 28px;
 }
-.link-btn {
-  font-weight: 800;
-  font-size: 16px;
-  padding: 8px;
+.input {
+  display: block;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  outline-offset: 1px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.input::placeholder {
+  color: #757575;
+  opacity: 1;
 }
 
-/* ---------- bottom nav ---------- */
+/* ---------- nav ---------- */
 .nav {
   position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 22px;
-  height: 59px;
-  border-radius: 999px;
-  background: var(--paper);
-  display: flex;
-  align-items: center;
-  padding: 0 6px;
   z-index: 5;
+  left: 16px;
+  right: 16px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+  height: 60px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  border-radius: 30px;
+  background: var(--paper);
 }
 .nav-tab {
-  flex: 1;
-  height: 47px;
-  border-radius: 999px;
-  font-weight: 700;
+  border-radius: 24px;
+  padding-top: 2px;
   font-size: 14px;
-  color: var(--text);
+  font-weight: 700;
 }
 .nav-tab.is-active {
   background: var(--hill-light);
 }
 
-/* ---------- Biscuit motion ---------- */
-.biscuit {
-  display: block;
-  overflow: visible;
+/* ---------- 1 energy ---------- */
+.levels {
+  display: grid;
+  gap: 12px;
+  padding: 0 20px 72px;
 }
+.level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 20px;
+  border-radius: 18px;
+}
+.level .small,
+.track .small,
+.habit .small {
+  padding-top: 2px;
+}
+.level-name {
+  font: 600 19px/24px var(--head);
+}
+
+/* ---------- 2 today ---------- */
+.tasks {
+  display: grid;
+  gap: 12px;
+  margin: 35px 20px 0;
+}
+.task {
+  display: flex;
+  min-height: 72px;
+  border-radius: 20px;
+  background: var(--paper);
+}
+.check {
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 16px;
+  border: 2px solid var(--green-line);
+  border-radius: 50%;
+}
+.check path {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.check.is-done {
+  background: var(--green);
+  border-color: var(--green);
+}
+.check.is-done path {
+  stroke: var(--paper);
+}
+.task-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 17.6px 14px 14px;
+  border-radius: 20px;
+  text-align: left;
+}
+.task-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.task-title,
+.task-note {
+  display: block;
+}
+.task-title {
+  font-size: 17px;
+  line-height: 23px;
+  font-weight: 700;
+}
+.task-note {
+  font-size: 14px;
+  line-height: 19px;
+}
+.task-open .bone {
+  flex: none;
+}
+.empty {
+  padding: 24px 20px;
+  border-radius: 20px;
+  text-align: center;
+}
+.resting {
+  margin: 16px 20px 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+}
+.resting + .btn {
+  width: auto;
+  margin: 21px 20px 0;
+}
+.links {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 4px;
+}
+.tasks-resting {
+  margin: 6px 20px 12px;
+}
+
+/* ---------- 3 just 2 minutes ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  height: 90px;
+  padding: 56px 24px 0;
+  line-height: 24px;
+}
+.topbar .link {
+  height: 44px;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 156px;
+  margin: 25px 24px 0;
+  padding: 16px 24px;
+  text-align: center;
+}
+.step-text {
+  font: 600 24px/31px var(--head);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.step-sub {
+  margin-top: 11px;
+}
+.step-small {
+  font-weight: 700;
+}
+.step-clock {
+  font: 600 66px/72px var(--head);
+}
+.step-clock + .step-sub {
+  margin-top: 0;
+}
+.actions {
+  display: grid;
+  gap: 12px;
+  margin: 0 24px 12px;
+}
+@container phone (min-height: 500px) {
+  .page-inner > .actions.is-sticky {
+    position: sticky;
+    bottom: 16px;
+    z-index: 3;
+  }
+}
+.actions + .link {
+  margin-bottom: 60px;
+}
+
+/* ---------- add / edit task ---------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px 40px;
+}
+.form .label {
+  margin-bottom: 7px;
+}
+.form .input + .label {
+  margin-top: 18px;
+}
+.form-save {
+  margin: 24px 0 8px;
+}
+.confirm {
+  margin-top: 8px;
+  padding: 18px;
+  border-radius: 20px;
+  text-align: center;
+}
+.confirm .pair {
+  margin-top: 14px;
+}
+
+/* ---------- 4 collection ---------- */
+.collection {
+  margin: 37px 20px 0;
+  padding: 22px;
+}
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 52px;
+}
+.count-n {
+  font: 600 52px/52px var(--head);
+}
+.bar {
+  height: 8px;
+  margin: 14px 0 18px;
+  border-radius: 4px;
+  background: #e8f0e6;
+  overflow: hidden;
+}
+.bar div {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--green);
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.slot.is-full {
+  background: #fbf3e4;
+}
+.collection + .note {
+  margin-top: 12px;
+}
+
+/* ---------- 5 safe corner ---------- */
+.safe-card {
+  margin: 59px 20px 0;
+  padding: 18px;
+  border-radius: 24px;
+}
+.safe-card .label {
+  line-height: 22px;
+  margin-bottom: 10px;
+}
+.safe-note {
+  height: 220px;
+  padding: 14px;
+  border-radius: 14px;
+  line-height: 22px;
+  resize: none;
+}
+
+/* ---------- 6 toolbox ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 33px 20px 0;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 14px 14px 12px;
+  border-radius: 20px;
+  text-align: left;
+}
+.tile-name {
+  font: 600 18px/22px var(--head);
+}
+.tile-puppy {
+  display: grid;
+  place-items: center;
+}
+.tile-puppy .biscuit {
+  transform: translate(7.5px, -2px);
+}
+
+/* ---------- 7 feeling down ---------- */
+.playlist-label {
+  margin: 12px 0 11px;
+  font: 700 14px/20px var(--body);
+}
+.tracks {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--paper);
+}
+.track.is-on {
+  border-color: var(--green);
+}
+.below {
+  margin: 12px 0 96px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ---------- 8 focus, 11 study buddy ---------- */
+.ring {
+  position: relative;
+  align-self: center;
+  width: min(270px, 76%);
+  margin-top: 42px;
+}
+.ring svg {
+  display: block;
+  width: 100%;
+}
+.ring-clock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 4px;
+  font: 600 66px/66px var(--head);
+}
+.buddy-clock {
+  align-self: center;
+  min-width: 198px;
+  margin-top: 47px;
+  padding: 12px 24px;
+  border-radius: 16px;
+  background: var(--paper);
+  text-align: center;
+  font: 600 48px/59px var(--head);
+}
+
+/* ---------- 9 brain dump ---------- */
+.dump-form {
+  padding: 36px 20px 0;
+}
+.dump-form .label {
+  margin-bottom: 11px;
+}
+.dump-form .btn {
+  margin-top: 12px;
+}
+.thoughts {
+  display: grid;
+  gap: 12px;
+  margin: 12px 20px;
+}
+.thought {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 16px;
+  background: var(--paper);
+}
+.thought span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nav-space {
+  height: 104px;
+}
+
+/* ---------- 10 tiny habits ---------- */
+.habits {
+  display: grid;
+  gap: 12px;
+  margin: 37px 20px 0;
+}
+.habit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 68px;
+  padding: 0 20px;
+  border-radius: 20px;
+  background: var(--paper);
+  text-align: left;
+}
+.habit.is-done {
+  background: var(--hill-light);
+}
+.habits-note {
+  margin-top: 14px;
+}
+
+/* ---------- 12 pick for me ---------- */
+.pick-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 132px;
+  margin: 47px 24px 12px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  text-align: center;
+}
+.pick-card h2 {
+  font: 600 26px/32px var(--head);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.pick-card p {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 21px;
+}
+.pick-actions {
+  display: grid;
+  gap: 12px;
+}
+
+/* ---------- 13 good to see you ---------- */
+.welcome-actions {
+  padding-bottom: 130px;
+}
+
+/* ---------- motion ---------- */
 .biscuit-eyes {
   transform-box: fill-box;
   transform-origin: center;
-  animation: blink 5.5s infinite;
+  animation: blink 5.2s infinite;
 }
 .biscuit-tail {
-  animation: wag 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: wag 1.8s ease-in-out infinite alternate;
+}
+.mouth-bone {
+  position: absolute;
+  /* centred under Biscuit's nose: (195, 394) in the drawing */
+  left: calc(50 / 115 * 100%);
+  top: calc(52 / 130 * 100%);
+  transform: translate(-50%, -50%);
 }
 @keyframes blink {
   0%,
-  94%,
+  95%,
   100% {
     transform: scaleY(1);
   }
-  97% {
+  97.5% {
     transform: scaleY(0.1);
   }
 }
 @keyframes wag {
-  0%,
-  100% {
-    transform: rotate(0deg);
+  from {
+    transform: rotate(-3deg);
   }
-  50% {
+  to {
     transform: rotate(7deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .biscuit-eyes,
-  .biscuit-tail {
-    animation: none;
+@keyframes fetch {
+  0%,
+  100% {
+    transform: none;
   }
-  * {
+  12% {
+    transform: translate(22px, -14px);
+  }
+  25% {
+    transform: translate(48px, 0);
+  }
+  38% {
+    transform: translate(72px, -14px);
+  }
+  50%,
+  58% {
+    transform: translate(92px, 6px);
+  }
+  70% {
+    transform: translate(62px, -12px);
+  }
+  82% {
+    transform: translate(32px, 0);
+  }
+  92% {
+    transform: translate(10px, -8px);
+  }
+}
+/* The bone waits on the grass, then rides back in Biscuit's mouth. */
+@keyframes carried {
+  0% {
+    transform: translate(-50%, -50%) translate(112px, 66px) rotate(-12deg) scale(1.6);
+  }
+  12% {
+    transform: translate(-50%, -50%) translate(90px, 80px) rotate(-12deg) scale(1.6);
+  }
+  25% {
+    transform: translate(-50%, -50%) translate(64px, 66px) rotate(-12deg) scale(1.6);
+  }
+  38% {
+    transform: translate(-50%, -50%) translate(40px, 80px) rotate(-12deg) scale(1.6);
+  }
+  50% {
+    transform: translate(-50%, -50%) translate(20px, 60px) rotate(-12deg) scale(1.6);
+  }
+  58%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+.is-fetching {
+  animation: fetch 1.8s ease-in-out;
+}
+.is-fetching .mouth-bone {
+  animation: carried 1.8s ease-in-out;
+}
+@keyframes jam {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg) translateY(-3px);
+  }
+}
+@keyframes float {
+  to {
+    translate: 0 -8px;
+  }
+}
+.is-playing .jam {
+  transform-origin: 43% 100%;
+  animation: jam 0.9s ease-in-out infinite alternate;
+}
+.is-playing .prop {
+  animation: float 1.4s ease-in-out infinite alternate;
+}
+.is-playing .note-b {
+  animation-delay: -0.7s;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
     transition: none !important;
   }
 }
 
-/* ---------- style guide (phase a) ---------- */
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-top: 14px;
+/* ---------- small phones ---------- */
+@container phone (max-width: 383px) {
+  /* keeps the sun off the words */
+  .sun-today {
+    margin-top: -26px;
+  }
+  .sun-energy {
+    margin-top: 40px;
+  }
 }
-.swatch {
-  height: 44px;
-  border-radius: 14px;
-  font-size: 10px;
-  font-weight: 700;
-  display: flex;
-  align-items: flex-end;
-  padding: 4px 6px;
+@container phone (max-width: 345px) {
+  .title {
+    font-size: 27px;
+  }
+  .ring-clock {
+    font-size: 52px;
+  }
+  .collection {
+    padding: 18px;
+  }
+  .slot .bone {
+    scale: 0.85;
+  }
 }
-.stack {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
+/* Short phones, and phone browsers with their bars showing: less empty space, same type. */
+@container phone (max-height: 740px) {
+  .page-inner {
+    margin-top: -28px;
+    min-height: calc(100% + 28px);
+  }
+  .levels {
+    padding-bottom: 20px;
+  }
+  .actions + .link {
+    margin-bottom: 20px;
+  }
+  .ring {
+    width: 200px;
+  }
+  .ring-clock {
+    font-size: 52px;
+  }
+  .buddy-clock {
+    margin-top: 30px;
+  }
+  .welcome-actions {
+    padding-bottom: 104px;
+  }
 }

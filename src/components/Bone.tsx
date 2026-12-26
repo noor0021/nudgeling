@@ -1,39 +1,38 @@
 import type { CSSProperties } from 'react'
 
 type Props = {
-  size?: number
-  /** solid = paper bone with tan outline; ghost = pale outline only; dashed = empty slot */
-  variant?: 'solid' | 'ghost' | 'dashed'
+  scale?: number
   rotate?: number
+  /** saved: paper bone. earned: today's bone, filled with Biscuit's tag yellow. empty: dashed slot. */
+  variant?: 'saved' | 'earned' | 'empty'
   className?: string
   style?: CSSProperties
 }
 
+/** The one bone shape in the PDF, centred on 0,0. */
 const PATH =
-  'M 22 30 C 12 20 -2 28 6 40 C -2 52 12 62 24 52 L 76 52 C 88 62 102 52 94 40 C 102 28 88 20 78 30 Z'
+  'M-18-6H18C19-16 33-14 30-4C29.3-2 28-.7 26 0C28 .7 29.3 2 30 4C33 14 19 16 18 6H-18C-19 16-33 14-30 4C-29.3 2-28 .7-26 0C-28-.7-29.3-2-30-4C-33-14-19-16-18-6Z'
 
-export function Bone({ size = 60, variant = 'solid', rotate = -15, className = '', style }: Props) {
-  const fill = variant === 'solid' ? '#FFFDF8' : 'none'
-  const stroke = variant === 'solid' ? '#C9B79C' : variant === 'ghost' ? '#E4D9BF' : '#9A9A9A'
+export function Bone({ scale = 1, rotate = 0, variant = 'saved', className = '', style }: Props) {
+  const h = rotate ? 60 : 32
+  const empty = variant === 'empty'
   return (
     <svg
-      className={className}
-      width={size}
-      height={size * 0.5}
-      viewBox="0 10 100 60"
+      className={`bone ${className}`}
+      width={68 * scale}
+      height={h * scale}
+      viewBox={`-34 ${-h / 2} 68 ${h}`}
       aria-hidden="true"
       style={style}
     >
-      <g transform={`rotate(${rotate} 50 40)`}>
-        <path
-          d={PATH}
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={variant === 'solid' ? 6 : 3}
-          strokeLinejoin="round"
-          strokeDasharray={variant === 'dashed' ? '4 4' : undefined}
-        />
-      </g>
+      <path
+        d={PATH}
+        transform={rotate ? `rotate(${rotate})` : undefined}
+        fill={empty ? 'none' : variant === 'earned' ? '#F8E3A1' : '#FFFDF8'}
+        stroke={empty ? '#9A8F7C' : '#CDB99A'}
+        strokeWidth="2"
+        strokeDasharray={empty ? '4 3' : undefined}
+      />
     </svg>
   )
 }
