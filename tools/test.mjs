@@ -185,33 +185,42 @@ tests['every toolbox tile opens its screen, and Back works'] = async (n) => {
 
 tests['music plays, switches, pauses, and stops on leaving'] = async (n) => {
   const u = await open(n)
+  // Listen in on whatever reaches the speakers.
   await u.p.evaluate(() => {
-    window.live = 0
-    const start = AudioScheduledSourceNode.prototype.start
-    AudioScheduledSourceNode.prototype.start = function (...a) { window.live++; return start.apply(this, a) }
+    const connect = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (to instanceof AudioDestinationNode) {
+        window.ear ??= new AnalyserNode(this.context, { fftSize: 2048 })
+        connect.call(this, window.ear)
+      }
+      return connect.call(this, to, ...rest)
+    }
+    window.level = () => {
+      const d = new Float32Array(2048)
+      window.ear.getFloatTimeDomainData(d)
+      return Math.max(...d.map(Math.abs))
+    }
   })
-  const started = () => u.p.evaluate(() => window.live)
+  const loud = () => u.p.waitForFunction(() => window.level() > 0.005, null, { polling: 50 })
+  const silent = () => u.p.waitForFunction(() => window.level() < 0.00001, null, { polling: 50 })
   await u.nav('Tools')
   await u.p.locator('.tile', { hasText: 'Music' }).click()
-  await u.tap('Play Soft morning')
-  assert.ok((await started()) > 0)
-  for (const t of ['Puppy steps', 'Rain on leaves']) {
-    const before = await started()
+  for (const t of ['Soft morning', 'Puppy steps', 'Rain on leaves']) {
     await u.p.getByRole('radio', { name: t }).click()
-    await u.p.getByRole('button', { name: `Pause ${t}` }).waitFor()
-    assert.ok((await started()) > before, `${t} makes sound`)
+    await u.tap(`Play ${t}`)
+    await loud()
+    await u.tap(`Pause ${t}`)
+    await silent()
   }
-  await u.tap('Pause Rain on leaves')
-  await u.p.clock.runFor(1000)
-  let quiet = await started()
-  await u.p.clock.runFor(8000)
-  assert.equal(await started(), quiet, 'silent after pause')
   await u.tap('Play Rain on leaves')
+  await loud()
+  await u.p.getByRole('radio', { name: 'Puppy steps' }).click()
+  await u.p.getByRole('button', { name: 'Pause Puppy steps' }).waitFor()
+  await loud()
   await u.nav('Today')
-  await u.p.clock.runFor(1000)
-  quiet = await started()
-  await u.p.clock.runFor(8000)
-  assert.equal(await started(), quiet, 'silent after leaving')
+  await silent()
+  await u.p.waitForTimeout(700)
+  assert.ok((await u.p.evaluate(() => window.level())) < 0.00001, 'still silent after leaving')
   await u.set({ route: { name: 'down' } })
   await u.tap('Connect Spotify')
   await u.see(/Spotify is not in this prototype/)
