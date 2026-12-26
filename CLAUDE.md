@@ -22,6 +22,15 @@ If this file or older code conflicts with the build prompt, the prompt wins.
 - Energy is asked once a day. Low shows 3 tasks, Okay 5, High 8; the rest are "resting", never overdue.
 - One bone per task per day, given on Start. Bones never reset (12 slots, new kennel at 12).
 
+## Pages
+- `/` is the landing page (`index.html`, `src/landing/`), `/app/` is the app (`app/index.html`, `src/main.tsx`).
+- The landing page must never import `src/store.ts`: loading it counts as a visit and would break the days-away check.
+  Shared sample tasks, limits and wording are in `src/day.ts`; shared colors, fonts, buttons and Biscuit in `src/base.css`.
+- On arrival the name "Nudgeling" grows, Biscuit runs in, nudges it, barks, then sits beside it with tongue out.
+  Timings are in `landing.css` and `arrival.ts` and must match. Browsers block sound before a click, so "Woof!" always
+  shows and the first click barks aloud if the arrival was silent. A click, key or scroll skips it.
+- No invented reviews, numbers or claims on the landing page.
+
 ## Layout
 - `src/store.ts` state, localStorage, demo clock (`dayOffset`), days-away check. `src/actions.ts` every rule and change.
   `src/timer.ts` timers. `src/audio.ts` generated music.
@@ -38,6 +47,7 @@ Biscuit: fur #E6BC8E, ears #B98560, muzzle/belly #FBF0E0, paws/tail #D9A97A, col
 
 ## Commands
 - `npm run dev` (port 5173), `npm run build` (tsc + vite).
-- `npm test` (dev server running): every rule, plus every screen at 19 window sizes. `node tools/test.mjs <words>` runs some.
+- `npm test` (dev server running): the landing page, every rule, and every screen at 19 window sizes.
+  `node tools/test.mjs <words or pattern>` runs some; `URL=http://localhost:4173/` tests another server.
 - `node tools/compare.mjs <pdf pages dir> <out dir>`: side by side and pixel diff against the PDF pages
   (p1.png to p13.png at 780x1688, rendered in sRGB).

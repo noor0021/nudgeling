@@ -1,20 +1,46 @@
-// Clicks through every screen and rule. Needs `npm run dev`. usage: npm test
+// Clicks through the landing page, every screen and every rule. Needs `npm run dev`.
+// usage: npm test, or node tools/test.mjs <words or pattern> for some of them
 import assert from 'node:assert/strict'
-import { launch, URL } from './browser.mjs'
+import { launch, SITE, URL } from './browser.mjs'
 
 const KEY = 'nudgeling.v2'
 const browser = await launch()
 const tests = {}
 const errors = []
 
-async function open(name, { energy = 'Low', size = [1100, 920], ...opts } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, ...opts })
+/** The test clock also follows real time, so a busy computer may lose a few seconds. */
+function near(got, want) {
+  const s = (t) => t.split(':').reduce((m, x) => m * 60 + Number(x), 0)
+  assert.ok(s(got) <= s(want) && s(got) >= s(want) - 6, `clock says ${got}, expected about ${want}`)
+}
+
+/** Runs in the page: window.level() is how loud the speakers are right now. */
+function listenIn() {
+  const connect = AudioNode.prototype.connect
+  AudioNode.prototype.connect = function (to, ...rest) {
+    if (to instanceof AudioDestinationNode) {
+      if (window.ear?.context !== this.context) window.ear = new AnalyserNode(this.context, { fftSize: 2048 })
+      connect.call(this, window.ear)
+    }
+    return connect.call(this, to, ...rest)
+  }
+  window.level = () => {
+    if (!window.ear) return 0
+    const d = new Float32Array(2048)
+    window.ear.getFloatTimeDomainData(d)
+    return Math.max(...d.map(Math.abs))
+  }
+}
+
+async function open(name, { energy = 'Low', size = [1100, 920], url = URL, on = browser, ...opts } = {}) {
+  const ctx = await on.newContext({ viewport: { width: size[0], height: size[1] }, ...opts })
   const p = await ctx.newPage()
   p.setDefaultTimeout(6000)
   p.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
-  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(`${name}: ${m.text()}`))
+  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/AudioContext was not allowed/.test(m.text()) && errors.push(`${name}: ${m.text()}`))
   await p.clock.install({ time: new Date('2026-03-10T10:00:00') })
-  await p.goto(URL)
+  await p.addInitScript(listenIn)
+  await p.goto(url)
   const u = {
     p,
     tap: (label) => p.getByRole('button', { name: label, exact: typeof label === 'string' }).click(),
@@ -64,17 +90,17 @@ tests['just 2 minutes: bone at once, timer survives refresh, one bone per day'] 
   await u.tap('Start and fetch a bone')
   assert.equal((await u.state()).bones, 8)
   await u.p.clock.runFor(30_000)
-  assert.equal(await u.clock(), '1:30')
+  near(await u.clock(), '1:30')
   await u.p.reload()
-  assert.match(await u.clock(), /^1:(30|29)$/)
+  near(await u.clock(), '1:30')
   await u.tap('Back')
   await u.p.clock.runFor(20_000)
   await u.p.locator('.task-open').first().click()
-  assert.match(await u.clock(), /^1:(10|09)$/)
+  near(await u.clock(), '1:10')
   await u.p.clock.runFor(75_000)
   await u.see('That was 2 minutes')
   await u.tap('Keep going')
-  assert.match(await u.clock(), /^(2:00|1:59)$/)
+  near(await u.clock(), '2:00')
   await u.p.clock.runFor(121_000)
   await u.tap('Stop here, that is okay')
   await u.title('Three bones today')
@@ -185,22 +211,6 @@ tests['every toolbox tile opens its screen, and Back works'] = async (n) => {
 
 tests['music plays, switches, pauses, and stops on leaving'] = async (n) => {
   const u = await open(n)
-  // Listen in on whatever reaches the speakers.
-  await u.p.evaluate(() => {
-    const connect = AudioNode.prototype.connect
-    AudioNode.prototype.connect = function (to, ...rest) {
-      if (to instanceof AudioDestinationNode) {
-        window.ear ??= new AnalyserNode(this.context, { fftSize: 2048 })
-        connect.call(this, window.ear)
-      }
-      return connect.call(this, to, ...rest)
-    }
-    window.level = () => {
-      const d = new Float32Array(2048)
-      window.ear.getFloatTimeDomainData(d)
-      return Math.max(...d.map(Math.abs))
-    }
-  })
   const loud = () => u.p.waitForFunction(() => window.level() > 0.005, null, { polling: 50 })
   const silent = () => u.p.waitForFunction(() => window.level() < 0.00001, null, { polling: 50 })
   await u.nav('Tools')
@@ -232,16 +242,16 @@ tests['focus: start, pause, reset, break, refresh'] = async (n) => {
   await u.see('One thing: read 2 pages.')
   await u.tap('Start')
   await u.p.clock.runFor(60_000)
-  assert.equal(await u.clock(), '24:00')
+  near(await u.clock(), '24:00')
   await u.p.reload()
-  assert.match(await u.clock(), /^(24:00|23:5\d)$/)
+  near(await u.clock(), '24:00')
   await u.tap('Pause')
   const held = await u.clock()
   await u.p.clock.runFor(30_000)
   await u.p.reload()
   assert.equal(await u.clock(), held)
   await u.tap('Break 5')
-  assert.match(await u.clock(), /^(5:00|4:59)$/)
+  near(await u.clock(), '5:00')
   await u.p.clock.runFor(301_000)
   await u.see('Break is over, whenever you like.')
   await u.tap('Back to focus')
@@ -288,7 +298,7 @@ tests['study buddy timer'] = async (n) => {
   await u.set({ route: { name: 'buddy' } })
   await u.tap('Study together')
   await u.p.clock.runFor(90_000)
-  assert.equal(await u.clock(), '23:30')
+  near(await u.clock(), '23:30')
   await u.tap('Pause')
   await u.tap('Keep going')
   await u.tap('Reset')
@@ -445,9 +455,191 @@ for (const size of SIZES) {
   }
 }
 
+/* ---------- landing page ---------- */
+const landing = (n, opts) => open(n, { url: SITE, energy: null, ...opts })
+
+tests['landing: opens the app, and is not itself a visit'] = async (n) => {
+  const u = await open(n)
+  const before = await u.state()
+  await u.p.clock.setFixedTime(new Date('2026-03-15T09:00:00'))
+  await u.p.goto(SITE)
+  await u.title('Nudgeling')
+  assert.deepEqual(await u.state(), before)
+  assert.equal(await u.p.getByRole('link', { name: 'Open Nudgeling' }).count(), 2)
+  await u.p.getByRole('link', { name: 'Open Nudgeling' }).last().click()
+  await u.title('Good to see you')
+  assert.equal(u.p.url(), URL)
+  await u.p.goBack()
+  await u.title('Nudgeling')
+}
+
+/** What the visitor can see of Biscuit, sampled every frame of the arrival. */
+const watch = (p) => p.evaluate(() => new Promise((done) => {
+  const q = (s) => document.querySelector(s)
+  const seen = (s) => getComputedStyle(q(s)).visibility === 'visible'
+  const alpha = (s) => Number(getComputedStyle(q(s)).opacity)
+  const frames = []
+  const from = performance.now()
+  const look = () => {
+    const word = q('h1').getBoundingClientRect(), dog = q('.seat').getBoundingClientRect()
+    frames.push({
+      word: alpha('h1') && [...document.querySelectorAll('h1 span')].every((l) => l.getBoundingClientRect().height > word.height * 0.95),
+      dog: alpha('.seat') > 0 && dog.left < innerWidth, gap: dog.left - word.right, running: seen('.seat .as-run'),
+      woof: alpha('.woof') > 0.9, mouth: alpha('.seat .as-run .biscuit-bark') > 0.9, sound: window.level(),
+      sitting: seen('.seat .as-sit'), tongue: alpha('.seat .as-sit .biscuit-tongue') > 0.9, more: alpha('.hero-words'),
+    })
+    if (performance.now() - from < 4600) requestAnimationFrame(look)
+    else done(frames)
+  }
+  look()
+}))
+
+const withSound = await launch(['--autoplay-policy=no-user-gesture-required'])
+const noSound = await launch(['--autoplay-policy=document-user-activation-required'])
+
+tests['landing: the name, then Biscuit runs in, barks, and sits by it with tongue out'] = async (n) => {
+  for (const [on, aloud] of [[withSound, true], [noSound, false]]) {
+    const u = await landing(n, { on })
+    const f = await watch(u.p)
+    const first = (test) => f.findIndex(test)
+    const order = [
+      ['the whole name shows', first((x) => x.word)],
+      ['Biscuit appears', first((x) => x.dog)],
+      ['Biscuit reaches the name', first((x) => x.dog && x.gap < 20)],
+      ['Biscuit barks', first((x) => x.woof && x.mouth && x.running)],
+      ['Biscuit sits', first((x) => x.sitting && x.dog && x.gap < 20)],
+    ]
+    for (const [i, [what, at]] of order.entries()) {
+      assert.ok(at >= 0, `never happened: ${what}`)
+      if (i) assert.ok(at > order[i - 1][1], `${what} before: ${order[i - 1][0]}`)
+    }
+    assert.ok(!f.some((x) => x.running && x.sitting), 'one Biscuit at a time')
+    const end = f.at(-1)
+    assert.ok(end.sitting && end.tongue && !end.running && !end.woof && end.more === 1, JSON.stringify(end))
+    const noisy = f.filter((x) => x.sound > 0.02)
+    assert.equal(noisy.length > 0, aloud, aloud ? 'bark is heard' : 'silent until a click')
+    if (aloud) assert.ok(noisy.every((x) => x.woof || x.running), 'heard while barking')
+    else {
+      await u.p.locator('.lead').click() // the first click anywhere up here
+      await u.p.waitForFunction(() => window.level() > 0.02, null, { polling: 20 })
+    }
+    await u.p.locator('.is-barking').waitFor({ state: 'detached' })
+    await u.p.waitForFunction(() => window.level() < 0.0001, null, { polling: 20 })
+    await u.p.locator('.lead').click()
+    await u.p.waitForTimeout(400)
+    assert.equal(await u.p.locator('.is-barking').count(), 0, 'barks by itself only once')
+    await u.tap('Hear Biscuit bark')
+    await u.p.waitForFunction(() => window.level() > 0.02, null, { polling: 20 })
+    await u.p.locator('.is-barking').waitFor()
+  }
+}
+
+tests['landing: scrolling or a key skips the arrival, reduced motion never plays it'] = async (n) => {
+  const u = await landing(n)
+  await u.p.locator('.is-arriving').waitFor()
+  await u.p.mouse.wheel(0, 300)
+  await u.p.locator('.hero.is-here').waitFor({ timeout: 1000 })
+  assert.equal(await u.p.locator('.hero-words').evaluate((e) => getComputedStyle(e).opacity), '1')
+  const v = await landing(n, { reducedMotion: 'reduce' })
+  await v.p.locator('.hero.is-here').waitFor({ timeout: 1000 })
+  assert.equal(await v.p.evaluate(() => document.getAnimations().length), 0)
+  assert.ok(await v.p.locator('.seat .as-sit').isVisible())
+}
+
+tests['landing: starting fetches the bone'] = async (n) => {
+  const shown = (u, c) => u.p.locator(c).evaluate((e) => getComputedStyle(e).opacity)
+  for (const reducedMotion of ['reduce', 'no-preference']) {
+    const u = await landing(n, { reducedMotion })
+    await u.see('Starting earns the bone.')
+    assert.deepEqual([await shown(u, '.dog-bone'), await shown(u, '.grass-bone')], ['0', '1'])
+    await u.tap('Start and fetch a bone')
+    await u.see('You started. That earned the bone.')
+    if (reducedMotion !== 'reduce') {
+      assert.equal(await shown(u, '.dog-bone'), '0', 'still on the grass while Biscuit runs')
+      await u.p.locator('.dog').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
+    }
+    assert.deepEqual([await shown(u, '.dog-bone'), await shown(u, '.grass-bone')], ['1', '0'])
+    await u.tap('Fetch another bone')
+  }
+}
+
+tests['landing: energy sets the list'] = async (n) => {
+  const u = await landing(n)
+  for (const [level, count, title, line] of [['High', 8, 'Eight bones today', 'Nothing is overdue.'], ['Okay', 5, 'Five bones today', /3 tasks are resting/], ['Low', 3, 'Three bones today', /5 tasks are resting/]]) {
+    await u.tap(level)
+    await u.p.getByRole('heading', { name: title }).waitFor()
+    await u.see(line)
+    assert.equal(await u.p.locator('.day-task:not(.is-resting)').count(), count)
+  }
+}
+
+for (const size of SIZES) {
+  tests[`landing layout at ${size.join('x')}`] = async (n) => {
+    const u = await landing(n, { size, reducedMotion: 'reduce' })
+    await u.p.evaluate(() => document.fonts.ready)
+    await u.p.locator('.hero.is-here').waitFor()
+    for (const moment of ['at rest', 'barking', 'at the bone']) {
+      if (moment === 'barking') await u.tap('Hear Biscuit bark')
+      if (moment === 'at the bone') {
+        await u.p.locator('.is-barking').waitFor({ state: 'detached' })
+        await u.p.emulateMedia({ reducedMotion: 'no-preference' })
+        await u.tap('Start and fetch a bone')
+        await u.p.evaluate(() => {
+          for (const a of document.getAnimations()) {
+            a.pause()
+            if (document.querySelector('.field').contains(a.effect.target)) a.currentTime = 1250
+          }
+        })
+      }
+      const problems = await u.p.evaluate(() => {
+        scrollTo(0, 0)
+        const out = []
+        const box = (e) => e.getBoundingClientRect()
+        const hit = (a, b, slack = 0) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack
+        const visible = (e) => box(e).width && getComputedStyle(e).visibility === 'visible' && getComputedStyle(e).opacity !== '0'
+        if (document.documentElement.scrollWidth > innerWidth) out.push('page scrolls sideways')
+        const words = []
+        const w = document.createTreeWalker(document.querySelector('#root'), NodeFilter.SHOW_TEXT)
+        while (w.nextNode()) {
+          const el = w.currentNode.parentElement
+          if (!visible(el)) continue
+          const r = document.createRange()
+          r.selectNodeContents(w.currentNode)
+          for (const rect of r.getClientRects()) words.push([w.currentNode.data, rect, el])
+        }
+        for (const [t, r] of words) if (r.left < 16 || r.right > innerWidth - 16) out.push(`cut off: ${t}`)
+        const controls = [...document.querySelectorAll('button, a')]
+        for (const c of controls) {
+          if (c.matches('.btn, .level') && c.scrollWidth > c.clientWidth + 1) out.push(`text spills: ${c.textContent}`)
+          if (box(c).height < 43.5) out.push(`small target: ${c.textContent}`)
+        }
+        if (box(document.querySelector('.hero .btn')).bottom > innerHeight) out.push('hero button needs a scroll')
+        const boxes = [...controls.filter((c) => !c.matches('.seat')), ...document.querySelectorAll('.day-task:not(.is-resting), .helper, .shrink li:last-child')]
+        const art = [...document.querySelectorAll('.biscuit, .grass-bone, .home-cast > svg, .woof')].filter(visible)
+        for (const a of art) {
+          const name = a.getAttribute('class') ?? 'kennel'
+          for (const [t, r, el] of words) if (!(a.closest('.seat') && el.closest('.seat')) && hit(box(a), r, 2)) out.push(`${name} covers: ${t}`)
+          for (const c of boxes) if (hit(box(a), box(c), 2)) out.push(`${name} touches: ${c.textContent}`)
+          if (box(a).left < 0 || box(a).right > innerWidth) out.push(`${name} leaves the page`)
+          for (let e = a.parentElement; e; e = e.parentElement)
+            if (getComputedStyle(e).overflowY !== 'visible' && e !== document.body && (box(a).top < box(e).top - 1 || box(a).bottom > box(e).bottom + 1)) out.push(`${name} is cut off by ${e.className}`)
+        }
+        const s = box(document.querySelector('.sun')), cx = s.left + s.width / 2, cy = s.top + s.height / 2
+        if (s.top < 0) out.push('sun is cut off')
+        for (const r of [...words.map((x) => x[1]), ...art.map(box)]) {
+          const dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top + r.height * 0.22 - cy, 0, cy - r.bottom)
+          if (Math.hypot(dx, dy) < s.width / 2 - 1) out.push('sun touches something')
+        }
+        return [...new Set(out)]
+      })
+      assert.deepEqual(problems, [], `${size.join('x')} ${moment}`)
+    }
+  }
+}
+
 /* ---------- run, a few at a time ---------- */
 const only = process.argv[2]
-const queue = Object.entries(tests).filter(([n]) => !only || n.includes(only))
+const queue = Object.entries(tests).filter(([n]) => !only || new RegExp(only).test(n))
 const total = queue.length
 let failed = 0
 await Promise.all(
@@ -464,7 +656,7 @@ await Promise.all(
     }
   }),
 )
-await browser.close()
+await Promise.all([browser, withSound, noSound].map((b) => b.close()))
 if (errors.length) console.log(`\nconsole errors:\n${[...new Set(errors)].join('\n')}`)
 console.log(`\n${total - failed}/${total} passed, ${errors.length} console errors`)
 process.exit(failed || errors.length ? 1 : 0)

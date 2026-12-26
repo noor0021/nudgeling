@@ -2,13 +2,7 @@ import { chooseEnergy } from '../actions'
 import { Bone } from '../components/Bone'
 import { Header, Page } from '../components/Page'
 import { Hill, Prop, Puppy, Stage, Sun } from '../components/Scene'
-import type { Energy as Level } from '../store'
-
-const LEVELS: { level: Level; name: string; hint: string; tile: string }[] = [
-  { level: 'low', name: 'Low', hint: '1–3 tiny steps', tile: 'lavender' },
-  { level: 'okay', name: 'Okay', hint: 'A comfy day', tile: 'yellow' },
-  { level: 'high', name: 'High', hint: 'Ready for more', tile: 'pink' },
-]
+import { LEVELS } from '../day'
 
 export function Energy() {
   return (

@@ -3,13 +3,8 @@ import { firstUnfinished, go, hasBoneToday, isDone, makeItTiny, openTask, todayL
 import { Bone } from '../components/Bone'
 import { Header, Page } from '../components/Page'
 import { Hill, Puppy, Stage, Sun } from '../components/Scene'
-import { useStore, type Energy, type Task } from '../store'
-
-const COPY: Record<Energy, { title: string; sub: string }> = {
-  low: { title: 'Three bones today', sub: 'Low energy, so just 3 steps.' },
-  okay: { title: 'Five bones today', sub: 'Okay energy, so 5 comfy steps.' },
-  high: { title: 'Eight bones today', sub: 'High energy, so up to 8 steps.' },
-}
+import { COPY } from '../day'
+import { useStore, type Task } from '../store'
 
 function TaskRow({ task, earned }: { task: Task; earned: boolean }) {
   const done = isDone(task)

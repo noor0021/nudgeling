@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { SAMPLE_TASKS } from './day'
 
 export type Energy = 'low' | 'okay' | 'high'
 
@@ -73,16 +74,7 @@ function initial(): State {
     session: null,
     focusMode: 'focus',
     pickId: null,
-    tasks: [
-      { id: 't1', title: 'Read 2 pages', note: 'Biology, chapter 4', step: 'Open your book to chapter 4' },
-      { id: 't2', title: 'Reply to one message', note: 'About 2 minutes', step: 'Open the message and read it' },
-      { id: 't3', title: 'Fill your water bottle', note: 'A small win counts', step: 'Pick up your water bottle' },
-      { id: 't4', title: 'Tidy one corner', note: 'Just your desk', step: 'Move one thing to where it lives' },
-      { id: 't5', title: 'Write one sentence', note: 'For your essay', step: 'Open the document and scroll down' },
-      { id: 't6', title: 'Pack your bag', note: 'For tomorrow', step: 'Put one thing in your bag' },
-      { id: 't7', title: 'Check your timetable', note: 'A quick look', step: 'Open your timetable' },
-      { id: 't8', title: 'Go outside', note: 'Five slow minutes', step: 'Put on your shoes' },
-    ],
+    tasks: SAMPLE_TASKS.map((t) => ({ ...t })),
     energy: null,
     bones: 7,
     boneGiven: {},

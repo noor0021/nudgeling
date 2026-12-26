@@ -43,6 +43,9 @@ function useTop() {
 /** Offset from the horizontal centre of the phone, so scenes stay centred at any width. */
 const fromCentre = (x: number) => `calc(50% + ${x - 195}px)`
 
+/** The one hill shape in the PDF, 390x72. */
+export const HILL = 'M0 52C90 0 170 20 240 44C310 68 350 40 390 18V72H0Z'
+
 /** One hill. `y` is the top of its curve in the PDF; the shape never changes. */
 export function Hill({ y, color = 'var(--hill-light)' }: { y: number; color?: string }) {
   const top = useTop()
@@ -50,7 +53,7 @@ export function Hill({ y, color = 'var(--hill-light)' }: { y: number; color?: st
   return (
     <div className="hill" style={vars({ '--top': top(y), '--up': Math.max(ground - y, 40) })} aria-hidden="true">
       <svg viewBox="0 0 390 72" preserveAspectRatio="none">
-        <path d="M0 52C90 0 170 20 240 44C310 68 350 40 390 18V72H0Z" fill={color} />
+        <path d={HILL} fill={color} />
       </svg>
       <div style={{ background: color }} />
     </div>

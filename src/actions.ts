@@ -1,3 +1,4 @@
+import { LIMIT } from './day'
 import { newId, today, update, type Energy, type Route, type State, type Task } from './store'
 import { MIN, clearTimer, startTimer } from './timer'
 
@@ -9,8 +10,6 @@ export function go(route: Route) {
 }
 
 /* ---------- energy + today ---------- */
-
-export const LIMIT: Record<Energy, number> = { low: 3, okay: 5, high: 8 }
 
 export const energyToday = (s: State): Energy | null => (s.energy?.day === today() ? s.energy.level : null)
 

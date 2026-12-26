@@ -1,6 +1,4 @@
-@import '@fontsource/fraunces/600.css';
-@import '@fontsource/nunito-sans/500.css';
-@import '@fontsource/nunito-sans/700.css';
+@import './base.css';
 
 /*
  * Base sizes are measured from docs/design.pdf at 390x844. The end of the file adapts them:
@@ -9,79 +7,15 @@
 :root {
   --g20: 20px; /* side margin of cards */
   --g24: 24px; /* side margin of titles and buttons */
-
-  --text: #3d405b;
-  --paper: #fffdf8;
-  --green: #4f6f5a;
-  --green-line: #6e9479;
-  --hill-light: #dcebd9;
-  --hill-dark: #c9dfc8;
-  --line: #9c8fc4;
-
-  --bg-sky: #eaf4f8;
-  --bg-meadow: #f3f7ef;
-  --bg-cream: #fbf6e9;
-  --bg-linen: #f6f4ec;
-  --bg-safe: #e9e6f4;
-  --bg-down: #eeeaf6;
-
-  --tile-lavender: #e8e2f6;
-  --tile-yellow: #fbf0cc;
-  --tile-pink: #f8dcd5;
-  --tile-blue: #ddeaf3;
-  --tile-green: #dcebd9;
-  --tile-paper: #fffdf8;
-
-  --head: 'Fraunces', Georgia, serif;
-  --body: 'Nunito Sans', system-ui, sans-serif;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
 html,
 body,
 #root {
   height: 100%;
 }
 body {
-  margin: 0;
-  font: 500 16px/24px var(--body);
-  color: var(--text);
-  background: var(--bg-sky);
   overflow: hidden;
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
-}
-h1,
-h2,
-p,
-ul {
-  margin: 0;
-  padding: 0;
-}
-ul {
-  list-style: none;
-}
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-  margin: 0;
-}
-button {
-  border: 0;
-  padding: 0;
-  background: none;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-:focus-visible {
-  outline: 3px solid var(--line);
-  outline-offset: 2px;
 }
 
 /* ---------- app ---------- */
@@ -188,9 +122,7 @@ button {
 .prop {
   transform: translate(-50%, -50%);
 }
-.prop svg,
-.bone,
-.biscuit {
+.prop svg {
   display: block;
   overflow: visible;
 }
@@ -232,22 +164,6 @@ button {
 }
 
 /* ---------- buttons ---------- */
-.btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 56px;
-  padding: 2px 20px 0;
-  border-radius: 28px;
-  font-weight: 700;
-  font-size: 17px;
-  background: var(--paper);
-}
-.btn-primary {
-  background: var(--green);
-  color: var(--paper);
-}
 .btn-outline {
   min-height: 48px;
   padding-top: 0;
@@ -785,40 +701,12 @@ button {
 }
 
 /* ---------- motion ---------- */
-.biscuit-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blink 5.2s infinite;
-}
-.biscuit-tail {
-  transform-box: fill-box;
-  transform-origin: 0 100%;
-  animation: wag 1.8s ease-in-out infinite alternate;
-}
 .mouth-bone {
   position: absolute;
   /* centred under Biscuit's nose: (195, 394) in the drawing */
   left: calc(50 / 115 * 100%);
   top: calc(52 / 130 * 100%);
   transform: translate(-50%, -50%);
-}
-@keyframes blink {
-  0%,
-  95%,
-  100% {
-    transform: scaleY(1);
-  }
-  97.5% {
-    transform: scaleY(0.1);
-  }
-}
-@keyframes wag {
-  from {
-    transform: rotate(-3deg);
-  }
-  to {
-    transform: rotate(7deg);
-  }
 }
 @keyframes fetch {
   0%,
@@ -899,15 +787,6 @@ button {
 .is-playing .note-b {
   animation-delay: -0.7s;
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 /* ---------- small phones ---------- */
 @container app (max-width: 383px) {
   /* keeps the sun off the words */
