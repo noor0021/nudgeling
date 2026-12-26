@@ -7,11 +7,11 @@ const ALL_DONE = 3900
 const BARK_LASTS = 1100
 
 /**
- * Runs the arrival once, on opening the page. A click, key or scroll skips to the end.
+ * Runs the arrival once, on opening the page. A click or key skips to the end.
  *
  * Browsers keep a page silent until the visitor clicks or presses a key, unless they already
  * trust the site. So Biscuit tries to bark aloud on arrival, and if that was silent, barks at
- * the first click or key while still in view. Tapping Biscuit always barks.
+ * the first click or key. Tapping Biscuit always barks.
  */
 export function useArrival() {
   const [stage, setStage] = useState<'waiting' | 'arriving' | 'here'>('waiting')
@@ -69,7 +69,7 @@ export function useArrival() {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       stop()
       skip()
-      if (!heard.current && scrollY < innerHeight / 2) bark()
+      if (!heard.current) bark()
     }
     const stop = () => {
       document.removeEventListener('click', firstTouch)
@@ -86,12 +86,10 @@ export function useArrival() {
     void document.fonts.load('600 100px Fraunces').then(begin, begin)
     document.addEventListener('click', firstTouch)
     document.addEventListener('keydown', firstTouch)
-    window.addEventListener('scroll', skip, { once: true, passive: true })
     return () => {
       begun = true
       timers.forEach(clearTimeout)
       stop()
-      window.removeEventListener('scroll', skip)
       void audio.current?.close()
       audio.current = null
     }

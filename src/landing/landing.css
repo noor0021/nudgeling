@@ -1,133 +1,37 @@
 @import '../base.css';
 
-/*
- * One landscape from top to bottom. Every section starts with a hill (.edge) in its own color
- * that rises over the section before it. Phones first, then two columns from 900px.
- */
-:root {
-  --pad: max(24px, 5vw, (100vw - 1240px) / 2);
-  --edge: clamp(44px, 8vw, 128px); /* height of a hill between sections */
-  --gap: clamp(48px, 7vw, 100px);
-}
+/* One screen, never scrolls: the name and Biscuit side by side on the hills, and a way in. */
 html {
-  background: var(--hill-dark); /* past the end of the page is grass */
+  background: var(--hill-dark);
 }
-body {
-  overflow-x: clip;
-}
-h1,
-h2,
-h3,
-.feeling,
-.level,
-.shrink {
-  font-family: var(--head);
-  font-weight: 600;
-}
-h2 {
-  font-size: clamp(32px, 4.2vw, 54px);
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-h3 {
-  margin: 0;
-}
-a {
-  color: inherit;
-  text-decoration: none;
-}
-.btn {
-  width: auto;
-  padding-inline: 28px;
-}
-.words p {
-  max-width: 34em;
-  margin-top: 16px;
-  font-size: 18px;
-  line-height: 28px;
-  text-wrap: pretty;
-}
-
-/* ---------- hills ---------- */
-.edge {
-  display: block;
-  position: absolute;
-  left: 0;
-  bottom: calc(100% - 1px);
-  width: 100%;
-  height: var(--edge);
-  pointer-events: none;
-}
-.flip {
-  transform: scaleX(-1);
-}
-.hill {
-  position: absolute;
-  inset-inline: 0;
-  pointer-events: none;
-}
-.hill svg {
-  display: block;
-  width: 100%;
-  height: var(--rise);
-}
-.hill div {
-  height: 200vh;
-  margin-top: -1px;
-  background: currentColor;
-}
-.far {
-  color: var(--hill-light);
-}
-.near {
-  color: var(--hill-dark);
-}
-section {
-  position: relative;
-  padding: var(--gap) var(--pad) calc(var(--gap) + var(--edge));
-}
-
-/* ---------- hero ---------- */
-.hero {
-  /* the name and Biscuit share one line: about 5 of these for the word, 1.6 for the puppy */
-  --f: min((100vw - 2 * var(--pad)) / 6.75, 23vh, 190px);
+.landing {
+  /* The name and Biscuit share one line: about 5 of these for the word, 1.6 for the puppy,
+     and room on the right for his tail while he stands. */
+  --f: min(100vw / 8.1, 27vh, 230px);
   --dog: calc(var(--f) * 1.6);
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: min(100vh, max(640px, 62vw)); /* on tall screens the next hill shows */
-  min-height: min(100svh, max(640px, 62vw));
+  align-items: center;
+  height: 100vh;
+  height: 100svh;
   overflow: clip;
   background: var(--bg-sky);
 }
-.hero::before {
+.landing::before,
+.landing::after {
   content: '';
-  flex: 1 0 24px;
+  flex: 1 0 0;
 }
 .name {
   position: relative;
   display: flex;
   align-items: flex-end;
   gap: calc(var(--f) * 0.06);
-  margin: 0 var(--pad);
-}
-.name .hill {
-  inset-inline: calc(-1 * var(--pad));
-  --rise: calc(var(--f) * 0.7);
-}
-.name .far {
-  bottom: auto;
-  top: calc(100% - var(--f) * 1.15);
-}
-.name .near {
-  top: calc(100% - var(--f) * 0.6);
 }
 h1 {
   position: relative;
-  margin: 0;
-  font-size: var(--f);
-  line-height: 1;
+  font: 600 var(--f) / 1 var(--head);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -154,33 +58,45 @@ h1 span {
   transform-origin: 100% 100%;
   pointer-events: none;
 }
-.hero-words {
+.start {
   position: relative;
   flex: none;
-  padding: calc(8px + var(--f) * 0.14) var(--pad) 48px;
-}
-.tagline {
-  font: 600 clamp(28px, 3.6vw, 48px) / 1.15 var(--head);
-  letter-spacing: -0.01em;
-}
-.lead {
-  max-width: 33em;
-  margin: 12px 0 24px;
-  font-size: 18px;
-  line-height: 28px;
-  text-wrap: pretty;
-}
-.hero .btn,
-.words .btn {
-  width: fit-content;
-}
-.words .btn {
-  margin-top: 28px;
+  width: auto;
+  min-width: 168px;
+  margin-top: clamp(16px, 5vh, 48px);
+  text-decoration: none;
 }
 .sun {
   position: absolute;
-  top: clamp(20px, 7vh, 72px);
+  top: clamp(16px, 7vh, 72px);
   left: 14vw;
+}
+
+/* ---------- hills ---------- */
+.hill {
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.hill svg {
+  display: block;
+  width: 100%;
+  height: calc(var(--f) * 0.7);
+}
+.hill div {
+  height: 100vh;
+  margin-top: -1px;
+  background: currentColor;
+}
+.far {
+  top: calc(100% - var(--f) * 1.15);
+  color: var(--hill-light);
+}
+.near {
+  top: calc(100% - var(--f) * 0.6);
+  color: var(--hill-dark);
 }
 
 /* ---------- Biscuit, up and about ---------- */
@@ -302,12 +218,12 @@ h1 span {
 
 /*
  * The arrival. Everything above is how it ends, so skipping it (or reduced motion) just shows that.
- *   0.1s name   1.0s run   2.2s nudge   2.4s bark, bark   3.2s sit, tongue out   3.3s the rest
+ *   0.1s name   1.0s run   2.2s nudge   2.4s bark, bark   3.2s sit, tongue out   3.3s the button
  * The barks are at the same times as in arrival.ts.
  */
 .is-waiting h1,
 .is-waiting .seat,
-.is-waiting .hero-words {
+.is-waiting .start {
   opacity: 0;
 }
 .is-arriving h1 span {
@@ -335,7 +251,7 @@ h1 span {
 @keyframes arrive {
   from {
     /* from just past the right edge, or further when that is too close for a run-up */
-    transform: translateX(max(100vw - var(--pad) - var(--f) * 4.5, 300px));
+    transform: translateX(max(50vw - var(--f) * 1.2, 300px));
   }
 }
 .is-arriving .runner {
@@ -400,437 +316,11 @@ h1 span {
     transform: scaleY(0);
   }
 }
-.is-arriving .hero-words {
+.is-arriving .start {
   animation: appear 0.5s ease-out 3.3s backwards;
 }
 @keyframes appear {
   from {
     opacity: 0;
-  }
-}
-
-/* ---------- energy ---------- */
-.energy {
-  background: var(--hill-dark);
-  padding-top: 40px;
-}
-.day {
-  margin-top: 32px;
-}
-.levels {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.level {
-  height: 64px;
-  border-radius: 18px;
-  font-size: 19px;
-}
-.level[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 3px var(--text);
-}
-.day-title {
-  margin: 24px 0 16px;
-}
-.day-title h3 {
-  font-size: 26px;
-  line-height: 32px;
-}
-.day-tasks {
-  display: grid;
-  gap: 10px;
-}
-.day-task {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 68px;
-  padding: 12px 18px;
-  border-radius: 20px;
-  background: var(--paper);
-  transition: background-color 0.25s;
-}
-.day-task b,
-.day-task small {
-  display: block;
-}
-.day-task b {
-  font-size: 17px;
-  line-height: 23px;
-}
-.day-task small {
-  font-size: 14px;
-  line-height: 19px;
-}
-.day-task .bone {
-  flex: none;
-  transition: opacity 0.25s;
-}
-.is-resting {
-  background: transparent;
-}
-.is-resting b {
-  font-weight: 500;
-}
-.is-resting .bone {
-  opacity: 0;
-}
-
-/* ---------- tiny ---------- */
-.tiny {
-  background: var(--bg-cream);
-}
-.tiny .edge {
-  color: var(--bg-cream);
-}
-.shrink {
-  display: grid;
-  gap: 14px;
-  justify-items: start;
-  margin-bottom: 48px;
-}
-.shrink li:nth-child(1) {
-  font-size: clamp(48px, 7.4vw, 104px);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-}
-.shrink li:nth-child(2) {
-  font-size: clamp(27px, 3.5vw, 48px);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
-.shrink li:nth-child(3) {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-top: 6px;
-  padding: 14px 24px;
-  border-radius: 20px;
-  background: var(--paper);
-  font-size: 19px;
-  line-height: 28px;
-}
-.shrink-clock {
-  font-size: 28px;
-}
-
-.tiny {
-  padding-bottom: 0;
-}
-.words .tiny-line {
-  margin-top: 12px;
-  font-size: 16px;
-  line-height: 24px;
-}
-.field {
-  --dog: clamp(112px, 20vw, 210px); /* everything on the grass scales with it */
-  --feet: calc(var(--edge) + 28px); /* the next hill covers the lowest part */
-  --dog-x: 70vw;
-  --bone-x: 22vw;
-  position: relative;
-  height: calc(var(--dog) * 1.3 + var(--feet));
-  margin: 24px calc(-1 * var(--pad)) 0;
-  overflow: clip;
-}
-.field .hill {
-  --rise: calc(var(--dog) * 0.45);
-}
-.field .far {
-  bottom: auto;
-  top: calc(var(--dog) * 0.3);
-}
-.field .near {
-  top: calc(var(--dog) * 0.82);
-}
-.dog {
-  position: absolute;
-  bottom: var(--feet);
-  left: calc(var(--dog-x) - var(--dog) * 0.435);
-  width: var(--dog);
-}
-.dog-bone,
-.grass-bone {
-  position: absolute;
-  height: auto;
-}
-.dog-bone {
-  left: 43.5%;
-  top: 41%;
-  width: 42%;
-  translate: -50% -50%;
-  opacity: 0;
-}
-.grass-bone {
-  bottom: calc(var(--feet) - var(--dog) * 0.1);
-  left: var(--bone-x);
-  width: calc(var(--dog) * 0.6);
-  translate: -50% 0;
-  rotate: -12deg;
-}
-
-/* The fetch: 1.2s there, 0.4s to pick it up, 1.2s back. It ends as the plain .is-fetched state. */
-.is-fetched .dog-bone {
-  opacity: 1;
-  animation: hold 1.6s;
-}
-.is-fetched .grass-bone {
-  opacity: 0;
-  animation: pick-up 1.6s ease-out;
-}
-.is-fetched .dog {
-  animation: fetch 2.8s;
-}
-.is-fetched .runner {
-  animation:
-    bound 0.3s ease-in-out 4,
-    bound 0.3s ease-in-out 1.6s 4,
-    settle 0.4s ease-out 2.8s;
-}
-.is-fetched .as-run {
-  animation:
-    on-feet 2.8s,
-    turn 2.8s step-end;
-}
-.is-fetched .as-sit {
-  animation: off-feet 2.8s;
-}
-.is-fetched .leg-front {
-  animation:
-    gallop 0.3s linear 4,
-    gallop 0.3s linear 1.6s 4;
-}
-.is-fetched .leg-back {
-  animation:
-    gallop 0.3s linear 4 reverse,
-    gallop 0.3s linear 1.6s 4 reverse;
-}
-@keyframes turn {
-  0% {
-    transform: none;
-  }
-  57% {
-    transform: scaleX(-1);
-  }
-}
-.as-run {
-  transform-origin: 43.5% 50%;
-}
-@keyframes fetch {
-  0% {
-    transform: none;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
-  }
-  43%,
-  57% {
-    transform: translateX(calc(var(--bone-x) - var(--dog-x)));
-    animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes pick-up {
-  0%,
-  75% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 1;
-    transform: rotate(12deg) translateY(calc(var(--dog) * -0.64)) scale(0.7);
-  }
-}
-@keyframes hold {
-  0%,
-  100% {
-    opacity: 0;
-  }
-}
-
-/* ---------- help ---------- */
-.help {
-  background: var(--bg-down);
-  /* room for the desk, which stands on the next hill */
-  padding-bottom: calc(var(--gap) + var(--edge) + 170px);
-}
-.help .edge {
-  color: var(--bg-down);
-}
-.feelings {
-  display: grid;
-  gap: 24px;
-  margin-top: 36px;
-}
-.feeling {
-  font-size: 22px;
-  line-height: 28px;
-}
-.helper {
-  margin-top: 10px;
-  padding: 14px 18px;
-  border-radius: 20px;
-}
-.helper h3 {
-  font-size: 18px;
-  line-height: 24px;
-}
-.helper p {
-  font-size: 15px;
-  line-height: 22px;
-}
-
-/* ---------- return ---------- */
-.return {
-  padding-bottom: 0;
-  background: var(--hill-light);
-}
-.return .edge {
-  color: var(--hill-light);
-}
-.desk {
-  position: absolute;
-  bottom: calc(100% - 6px);
-  left: 50%;
-  width: 210px;
-  translate: -50% 0;
-}
-.home {
-  --dog: min(128px, 34vw);
-  position: relative;
-  height: 300px;
-  margin: 0 calc(-1 * var(--pad));
-}
-.home .hill {
-  --rise: 80px;
-  bottom: 0;
-}
-.home .hill div {
-  height: 31px;
-}
-.home-cast {
-  position: absolute;
-  bottom: 26px;
-  left: 50%;
-  display: flex;
-  align-items: flex-end;
-  gap: calc(var(--dog) * 0.25);
-  translate: -50% 0;
-}
-.desk .biscuit {
-  width: 100%;
-  height: auto;
-}
-.home-cast .biscuit {
-  flex: none;
-  width: var(--dog);
-  height: auto;
-}
-.home-cast svg[aria-label='A kennel'] {
-  flex: none;
-  width: calc(var(--dog) * 1.35);
-  height: auto;
-  margin-bottom: calc(var(--dog) * 0.1);
-}
-footer {
-  position: relative;
-  margin: -1px calc(-1 * var(--pad)) 0;
-  padding: 24px var(--pad) 36px;
-  background: var(--hill-dark);
-  font-size: 15px;
-}
-
-/* ---------- tablets ---------- */
-@media (min-width: 600px) {
-  .day-tasks {
-    grid-template-columns: 1fr 1fr;
-  }
-  .feelings li {
-    display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    align-items: center;
-    gap: 24px;
-  }
-  .feelings {
-    gap: 12px;
-  }
-  .helper {
-    margin: 0;
-  }
-}
-
-/* ---------- wide ---------- */
-@media (min-width: 900px) {
-  .field {
-    grid-column: 1 / -1;
-  }
-  .lead {
-    font-size: 20px;
-    line-height: 30px;
-  }
-  .energy,
-  .tiny,
-  .help {
-    display: grid;
-    column-gap: clamp(40px, 6vw, 96px);
-  }
-  .energy {
-    grid-template-columns: 5fr 7fr;
-  }
-  .day {
-    margin-top: 0;
-  }
-  .tiny {
-    grid-template-columns: 7fr 5fr;
-    align-items: center;
-  }
-  .shrink {
-    margin: 0;
-  }
-  .help {
-    grid-template-columns: 5fr 7fr;
-    padding-bottom: calc(var(--gap) + var(--edge));
-  }
-  .feelings {
-    margin-top: 0;
-  }
-  .desk {
-    left: var(--pad);
-    width: clamp(260px, 25vw, 360px);
-    translate: none;
-  }
-  .return {
-    min-height: 620px;
-  }
-  .return .words {
-    max-width: 560px;
-  }
-  .home {
-    --dog: clamp(150px, 15vw, 220px);
-    height: 160px;
-  }
-  .home-cast {
-    left: auto;
-    right: var(--pad);
-    translate: none;
-  }
-}
-/* phones on their side */
-@media (max-height: 520px) {
-  .hero::before {
-    flex-basis: 12px;
-  }
-  .hero-words {
-    padding: 8px var(--pad) 20px;
-  }
-  .tagline {
-    font-size: 26px;
-  }
-  .lead {
-    max-width: none;
-    margin: 6px 0 14px;
-    font-size: 16px;
-    line-height: 24px;
   }
 }

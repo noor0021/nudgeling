@@ -1,9 +1,6 @@
 import type { Energy, Task } from './store'
 
-/**
- * What a day looks like: used by the app and the landing page. Only types come from the
- * store, because loading the store counts as a visit.
- */
+/** What a day looks like at each energy level, and the sample day a new visitor starts with. */
 export const LIMIT: Record<Energy, number> = { low: 3, okay: 5, high: 8 }
 
 export const LEVELS: { level: Energy; name: string; hint: string; tile: string }[] = [

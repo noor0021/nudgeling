@@ -465,8 +465,7 @@ tests['landing: opens the app, and is not itself a visit'] = async (n) => {
   await u.p.goto(SITE)
   await u.title('Nudgeling')
   assert.deepEqual(await u.state(), before)
-  assert.equal(await u.p.getByRole('link', { name: 'Open Nudgeling' }).count(), 2)
-  await u.p.getByRole('link', { name: 'Open Nudgeling' }).last().click()
+  await u.p.getByRole('link', { name: 'Start' }).click()
   await u.title('Good to see you')
   assert.equal(u.p.url(), URL)
   await u.p.goBack()
@@ -485,8 +484,9 @@ const watch = (p) => p.evaluate(() => new Promise((done) => {
     frames.push({
       word: alpha('h1') && [...document.querySelectorAll('h1 span')].every((l) => l.getBoundingClientRect().height > word.height * 0.95),
       dog: alpha('.seat') > 0 && dog.left < innerWidth, gap: dog.left - word.right, running: seen('.seat .as-run'),
+      tail: q('.as-run .biscuit-tail').getBoundingClientRect().right <= innerWidth,
       woof: alpha('.woof') > 0.9, mouth: alpha('.seat .as-run .biscuit-bark') > 0.9, sound: window.level(),
-      sitting: seen('.seat .as-sit'), tongue: alpha('.seat .as-sit .biscuit-tongue') > 0.9, more: alpha('.hero-words'),
+      sitting: seen('.seat .as-sit'), tongue: alpha('.seat .as-sit .biscuit-tongue') > 0.9, more: alpha('.start'),
     })
     if (performance.now() - from < 4600) requestAnimationFrame(look)
     else done(frames)
@@ -514,18 +514,19 @@ tests['landing: the name, then Biscuit runs in, barks, and sits by it with tongu
       if (i) assert.ok(at > order[i - 1][1], `${what} before: ${order[i - 1][0]}`)
     }
     assert.ok(!f.some((x) => x.running && x.sitting), 'one Biscuit at a time')
+    assert.ok(f.filter((x) => x.woof && x.running).every((x) => x.tail), 'the whole dog is in view while barking')
     const end = f.at(-1)
     assert.ok(end.sitting && end.tongue && !end.running && !end.woof && end.more === 1, JSON.stringify(end))
     const noisy = f.filter((x) => x.sound > 0.02)
     assert.equal(noisy.length > 0, aloud, aloud ? 'bark is heard' : 'silent until a click')
     if (aloud) assert.ok(noisy.every((x) => x.woof || x.running), 'heard while barking')
     else {
-      await u.p.locator('.lead').click() // the first click anywhere up here
+      await u.p.mouse.click(20, 300) // the first click, anywhere
       await u.p.waitForFunction(() => window.level() > 0.02, null, { polling: 20 })
     }
     await u.p.locator('.is-barking').waitFor({ state: 'detached' })
     await u.p.waitForFunction(() => window.level() < 0.0001, null, { polling: 20 })
-    await u.p.locator('.lead').click()
+    await u.p.mouse.click(20, 300)
     await u.p.waitForTimeout(400)
     assert.equal(await u.p.locator('.is-barking').count(), 0, 'barks by itself only once')
     await u.tap('Hear Biscuit bark')
@@ -534,104 +535,45 @@ tests['landing: the name, then Biscuit runs in, barks, and sits by it with tongu
   }
 }
 
-tests['landing: scrolling or a key skips the arrival, reduced motion never plays it'] = async (n) => {
+tests['landing: a key skips the arrival, reduced motion never plays it'] = async (n) => {
   const u = await landing(n)
   await u.p.locator('.is-arriving').waitFor()
-  await u.p.mouse.wheel(0, 300)
-  await u.p.locator('.hero.is-here').waitFor({ timeout: 1000 })
-  assert.equal(await u.p.locator('.hero-words').evaluate((e) => getComputedStyle(e).opacity), '1')
+  await u.p.keyboard.press('Tab')
+  await u.p.locator('.landing.is-here').waitFor({ timeout: 1000 })
+  assert.equal(await u.p.locator('.start').evaluate((e) => getComputedStyle(e).opacity), '1')
   const v = await landing(n, { reducedMotion: 'reduce' })
-  await v.p.locator('.hero.is-here').waitFor({ timeout: 1000 })
+  await v.p.locator('.landing.is-here').waitFor({ timeout: 1000 })
   assert.equal(await v.p.evaluate(() => document.getAnimations().length), 0)
-  assert.ok(await v.p.locator('.seat .as-sit').isVisible())
-}
-
-tests['landing: starting fetches the bone'] = async (n) => {
-  const shown = (u, c) => u.p.locator(c).evaluate((e) => getComputedStyle(e).opacity)
-  for (const reducedMotion of ['reduce', 'no-preference']) {
-    const u = await landing(n, { reducedMotion })
-    await u.see('Starting earns the bone.')
-    assert.deepEqual([await shown(u, '.dog-bone'), await shown(u, '.grass-bone')], ['0', '1'])
-    await u.tap('Start and fetch a bone')
-    await u.see('You started. That earned the bone.')
-    if (reducedMotion !== 'reduce') {
-      assert.equal(await shown(u, '.dog-bone'), '0', 'still on the grass while Biscuit runs')
-      await u.p.locator('.dog').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
-    }
-    assert.deepEqual([await shown(u, '.dog-bone'), await shown(u, '.grass-bone')], ['1', '0'])
-    await u.tap('Fetch another bone')
-  }
-}
-
-tests['landing: energy sets the list'] = async (n) => {
-  const u = await landing(n)
-  for (const [level, count, title, line] of [['High', 8, 'Eight bones today', 'Nothing is overdue.'], ['Okay', 5, 'Five bones today', /3 tasks are resting/], ['Low', 3, 'Three bones today', /5 tasks are resting/]]) {
-    await u.tap(level)
-    await u.p.getByRole('heading', { name: title }).waitFor()
-    await u.see(line)
-    assert.equal(await u.p.locator('.day-task:not(.is-resting)').count(), count)
-  }
+  assert.ok(await v.p.locator('.as-sit').isVisible())
 }
 
 for (const size of SIZES) {
   tests[`landing layout at ${size.join('x')}`] = async (n) => {
     const u = await landing(n, { size, reducedMotion: 'reduce' })
     await u.p.evaluate(() => document.fonts.ready)
-    await u.p.locator('.hero.is-here').waitFor()
-    for (const moment of ['at rest', 'barking', 'at the bone']) {
+    await u.p.locator('.landing.is-here').waitFor()
+    for (const moment of ['at rest', 'barking']) {
       if (moment === 'barking') await u.tap('Hear Biscuit bark')
-      if (moment === 'at the bone') {
-        await u.p.locator('.is-barking').waitFor({ state: 'detached' })
-        await u.p.emulateMedia({ reducedMotion: 'no-preference' })
-        await u.tap('Start and fetch a bone')
-        await u.p.evaluate(() => {
-          for (const a of document.getAnimations()) {
-            a.pause()
-            if (document.querySelector('.field').contains(a.effect.target)) a.currentTime = 1250
-          }
-        })
-      }
-      const problems = await u.p.evaluate(() => {
-        scrollTo(0, 0)
+      await u.p.mouse.wheel(0, 500)
+      const problems = await u.p.evaluate((barking) => {
         const out = []
-        const box = (e) => e.getBoundingClientRect()
-        const hit = (a, b, slack = 0) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack
-        const visible = (e) => box(e).width && getComputedStyle(e).visibility === 'visible' && getComputedStyle(e).opacity !== '0'
-        if (document.documentElement.scrollWidth > innerWidth) out.push('page scrolls sideways')
-        const words = []
-        const w = document.createTreeWalker(document.querySelector('#root'), NodeFilter.SHOW_TEXT)
-        while (w.nextNode()) {
-          const el = w.currentNode.parentElement
-          if (!visible(el)) continue
-          const r = document.createRange()
-          r.selectNodeContents(w.currentNode)
-          for (const rect of r.getClientRects()) words.push([w.currentNode.data, rect, el])
+        const box = (s) => document.querySelector(s).getBoundingClientRect()
+        const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2
+        const root = document.documentElement
+        if (root.scrollHeight > innerHeight || root.scrollWidth > innerWidth || scrollY) out.push('page scrolls')
+        const text = document.querySelector('#root').innerText.replace(/\s+/g, ' ')
+        if (!/^N ?u ?d ?g ?e ?l ?i ?n ?g ?(Woof! )?Start$/.test(text.trim())) out.push(`unexpected words: ${text}`)
+        const parts = { name: box('h1'), Biscuit: box('.as-sit'), Start: box('.start'), sun: box('.sun'), ...(barking && { woof: box('.woof') }) }
+        const all = Object.entries(parts)
+        for (const [a, r] of all) {
+          if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) out.push(`${a} leaves the window`)
+          for (const [b, q] of all) if (a < b && !(barking && [a, b].includes('woof') && [a, b].includes('Biscuit')) && hit(r, q)) out.push(`${a} / ${b} overlap`)
         }
-        for (const [t, r] of words) if (r.left < 16 || r.right > innerWidth - 16) out.push(`cut off: ${t}`)
-        const controls = [...document.querySelectorAll('button, a')]
-        for (const c of controls) {
-          if (c.matches('.btn, .level') && c.scrollWidth > c.clientWidth + 1) out.push(`text spills: ${c.textContent}`)
-          if (box(c).height < 43.5) out.push(`small target: ${c.textContent}`)
-        }
-        if (box(document.querySelector('.hero .btn')).bottom > innerHeight) out.push('hero button needs a scroll')
-        const boxes = [...controls.filter((c) => !c.matches('.seat')), ...document.querySelectorAll('.day-task:not(.is-resting), .helper, .shrink li:last-child')]
-        const art = [...document.querySelectorAll('.biscuit, .grass-bone, .home-cast > svg, .woof')].filter(visible)
-        for (const a of art) {
-          const name = a.getAttribute('class') ?? 'kennel'
-          for (const [t, r, el] of words) if (!(a.closest('.seat') && el.closest('.seat')) && hit(box(a), r, 2)) out.push(`${name} covers: ${t}`)
-          for (const c of boxes) if (hit(box(a), box(c), 2)) out.push(`${name} touches: ${c.textContent}`)
-          if (box(a).left < 0 || box(a).right > innerWidth) out.push(`${name} leaves the page`)
-          for (let e = a.parentElement; e; e = e.parentElement)
-            if (getComputedStyle(e).overflowY !== 'visible' && e !== document.body && (box(a).top < box(e).top - 1 || box(a).bottom > box(e).bottom + 1)) out.push(`${name} is cut off by ${e.className}`)
-        }
-        const s = box(document.querySelector('.sun')), cx = s.left + s.width / 2, cy = s.top + s.height / 2
-        if (s.top < 0) out.push('sun is cut off')
-        for (const r of [...words.map((x) => x[1]), ...art.map(box)]) {
-          const dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top + r.height * 0.22 - cy, 0, cy - r.bottom)
-          if (Math.hypot(dx, dy) < s.width / 2 - 1) out.push('sun touches something')
-        }
-        return [...new Set(out)]
-      })
+        if (parts.Start.height < 43.5) out.push('small button')
+        const middle = (parts.name.left + parts.Biscuit.right) / 2
+        if (Math.abs(middle - innerWidth / 2) > 2) out.push('not centred')
+        return out
+      }, moment === 'barking')
       assert.deepEqual(problems, [], `${size.join('x')} ${moment}`)
     }
   }

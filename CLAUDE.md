@@ -24,12 +24,12 @@ If this file or older code conflicts with the build prompt, the prompt wins.
 
 ## Pages
 - `/` is the landing page (`index.html`, `src/landing/`), `/app/` is the app (`app/index.html`, `src/main.tsx`).
-- The landing page must never import `src/store.ts`: loading it counts as a visit and would break the days-away check.
-  Shared sample tasks, limits and wording are in `src/day.ts`; shared colors, fonts, buttons and Biscuit in `src/base.css`.
+- The landing page is one screen that never scrolls: only the name, Biscuit's arrival and a Start button. Keep it that way.
+- It must never import `src/store.ts`: loading it counts as a visit and would break the days-away check.
+  Colors, fonts, buttons and Biscuit's blink and wag are shared through `src/base.css`.
 - On arrival the name "Nudgeling" grows, Biscuit runs in, nudges it, barks, then sits beside it with tongue out.
   Timings are in `landing.css` and `arrival.ts` and must match. Browsers block sound before a click, so "Woof!" always
-  shows and the first click barks aloud if the arrival was silent. A click, key or scroll skips it.
-- No invented reviews, numbers or claims on the landing page.
+  shows and the first click barks aloud if the arrival was silent. A click or key skips it.
 
 ## Layout
 - `src/store.ts` state, localStorage, demo clock (`dayOffset`), days-away check. `src/actions.ts` every rule and change.
