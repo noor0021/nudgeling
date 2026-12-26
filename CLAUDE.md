@@ -1,0 +1,36 @@
+# Nudgeling
+
+A gentle day planner with a puppy called Biscuit, for students who struggle to start tasks.
+Prototype only: React + Vite + TypeScript, plain CSS, localStorage. No UI library, no login, no backend.
+
+## Source of truth
+`docs/design.pdf` (13 pages, git-ignored, kept locally) is the UI source of truth. Match its layout, colors, type,
+spacing, wording and artwork. Do not redesign or add a style of our own. Where the PDF has no screen
+(add/edit task, running timers, playing music, etc.) design it in the same style.
+If this file or older code conflicts with the build prompt, the prompt wins.
+
+## Rules
+- Phone size 390x844; on desktop, centered in a phone frame. Demo buttons sit outside the frame:
+  Next morning, Come back after 5 days, Start over.
+- Fonts: Fraunces 600 for headings, Nunito Sans for everything else (self-hosted via @fontsource).
+- No guilt: no overdue, no red, no broken streaks. Missed days change nothing.
+- Biscuit blinks and wags gently. Respect `prefers-reduced-motion`.
+- Timers store an end timestamp (`src/timer.ts`) so they stay correct after refresh. All data lives in localStorage (`src/store.ts`).
+- Last nav tab is labelled "Safe" on every screen.
+- Energy is asked once a day. Low shows 3 tasks, Okay 5, High 8; the rest are "resting", never overdue.
+- One bone per task per day. Bones in the collection never reset (12 slots, kennel at 12).
+
+## Layout
+- `src/store.ts` state + localStorage + demo clock (`dayOffset`); `src/timer.ts` timestamp timers.
+- `src/components/` Biscuit (one reusable SVG), Bone, Scenery (Hills, Sun), Nav.
+- `src/screens/` one file per screen. `tools/shot.mjs` and `tools/compare.mjs` screenshot the app at 390x844 and
+  put it beside a PDF page (render pages with PDFKit/pdftoppm into a scratch folder).
+
+## Colors
+Text #3D405B, paper #FFFDF8, green #4F6F5A, hills #DCEBD9 / #C9DFC8, sun #F8E3A1, input border #9C8FC4.
+Backgrounds: sky #EAF4F8, meadow #F3F7EF, cream #FBF6E9, linen #F6F4EC, safe #E9E6F4, down #EEEAF6.
+Tiles: lavender #E8E2F6, yellow #FBF0CC, pink #F8DCD5, blue #DDEAF3, green #DCEBD9.
+Biscuit: fur #E6BC8E, ears #B98560, muzzle/belly #FBF0E0, paws/tail #D9A97A, collar #8FA8C8, tag #F8E3A1.
+
+## Commands
+`npm run dev` (port 5173), `npm run build` (tsc + vite).
