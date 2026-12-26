@@ -1,11 +1,11 @@
 /** A small puppy bark, made in the browser: a quick yap of voice with a puff of breath. */
-function yap(ctx: AudioContext, at: number, pitch: number) {
+function yap(ctx: AudioContext, to: AudioNode, at: number, pitch: number) {
   const out = new GainNode(ctx, { gain: 0 })
   out.gain.setValueAtTime(0, at)
   out.gain.linearRampToValueAtTime(0.5, at + 0.012)
   out.gain.setValueAtTime(0.5, at + 0.06)
   out.gain.exponentialRampToValueAtTime(0.001, at + 0.19)
-  out.connect(ctx.destination)
+  out.connect(to)
 
   // The open mouth: brightest in the middle of the yap.
   const mouth = new BiquadFilterNode(ctx, { type: 'bandpass', Q: 0.9 })
@@ -30,8 +30,13 @@ function yap(ctx: AudioContext, at: number, pitch: number) {
   breath.start(at)
 }
 
-/** Two barks, in time with the 0.32s bark in landing.css. */
+/** Rounds off the peaks, so the bark is loud enough for small speakers without crackling. */
+const LOUD = Float32Array.from({ length: 1025 }, (_, i) => 0.9 * Math.tanh(4 * (i / 512 - 1)))
+
+/** Two barks, in time with the 0.32s bark in landing.css. The short wait lets sleeping speakers wake up. */
 export function playBark(ctx: AudioContext) {
-  yap(ctx, ctx.currentTime + 0.01, 1)
-  yap(ctx, ctx.currentTime + 0.33, 1.12)
+  const loud = new WaveShaperNode(ctx, { curve: LOUD })
+  loud.connect(ctx.destination)
+  yap(ctx, loud, ctx.currentTime + 0.06, 1)
+  yap(ctx, loud, ctx.currentTime + 0.38, 1.12)
 }

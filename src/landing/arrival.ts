@@ -1,17 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent as Click } from 'react'
 import { playBark } from './bark'
 
 /** Times from landing.css, in ms. */
 const BARK_AT = 2400
 const ALL_DONE = 3900
 const BARK_LASTS = 1100
+/** How long the two barks can be heard. */
+const BARK_HEARD = 700
 
 /**
  * Runs the arrival once, on opening the page. A click or key skips to the end.
  *
  * Browsers keep a page silent until the visitor clicks or presses a key, unless they already
  * trust the site. So Biscuit tries to bark aloud on arrival, and if that was silent, barks at
- * the first click or key. Tapping Biscuit always barks.
+ * the first click or key. If that is Start, the app opens just after the bark.
+ * Tapping Biscuit always barks.
  */
 export function useArrival() {
   const [stage, setStage] = useState<'waiting' | 'arriving' | 'here'>('waiting')
@@ -40,11 +43,17 @@ export function useArrival() {
     }
   }
 
+  /** For Start: leaving the page cuts the sound, so let Biscuit finish barking first. */
+  function leave(e: Click<HTMLAnchorElement>) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    if (heard.current && !busy.current) return
+    e.preventDefault()
+    const { href } = e.currentTarget
+    bark()
+    setTimeout(() => location.assign(href), BARK_HEARD)
+  }
+
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setStage('here')
-      return
-    }
     let begun = false
     const timers: number[] = []
     const later = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms))
@@ -81,9 +90,12 @@ export function useArrival() {
     } catch {
       /* no sound on this device */
     }
-    // Wait for the font, so the letters do not change shape while they grow. But not for long.
-    later(1200, begin)
-    void document.fonts.load('600 100px Fraunces').then(begin, begin)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) skip()
+    else {
+      // Wait for the font, so the letters do not change shape while they grow. But not for long.
+      later(1200, begin)
+      void document.fonts.load('600 100px Fraunces').then(begin, begin)
+    }
     document.addEventListener('click', firstTouch)
     document.addEventListener('keydown', firstTouch)
     return () => {
@@ -95,5 +107,5 @@ export function useArrival() {
     }
   }, [])
 
-  return { stage, barking, bark }
+  return { stage, barking, bark, leave }
 }

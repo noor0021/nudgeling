@@ -30,6 +30,7 @@ If this file or older code conflicts with the build prompt, the prompt wins.
 - On arrival the name "Nudgeling" grows, Biscuit runs in, nudges it, barks, then sits beside it with tongue out.
   Timings are in `landing.css` and `arrival.ts` and must match. Browsers block sound before a click, so "Woof!" always
   shows and the first click barks aloud if the arrival was silent. A click or key skips it.
+  If that first click is Start, the app opens just after the bark, because leaving the page cuts the sound.
 
 ## Layout
 - `src/store.ts` state, localStorage, demo clock (`dayOffset`), days-away check. `src/actions.ts` every rule and change.

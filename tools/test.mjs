@@ -547,6 +547,33 @@ tests['landing: a key skips the arrival, reduced motion never plays it'] = async
   assert.ok(await v.p.locator('.as-sit').isVisible())
 }
 
+tests['landing: Start lets Biscuit bark before the app opens, once'] = async (n) => {
+  for (const [how, press] of [
+    ['click', (p) => p.locator('.start').click()],
+    ['Enter', (p) => p.locator('.start').press('Enter')],
+    ['click, reduced motion', (p) => p.locator('.start').click()],
+  ]) {
+    const u = await landing(n, { on: noSound, ...(how.includes('reduced') && { reducedMotion: 'reduce' }) })
+    await u.p.locator('.landing.is-here').waitFor()
+    await press(u.p)
+    await u.p.waitForFunction(() => window.level() > 0.02, null, { polling: 20, timeout: 1000 })
+    assert.equal(u.p.url(), SITE, `${how}: still here while barking`)
+    await u.p.waitForURL('**/app/', { timeout: 3000 })
+  }
+  // Already heard: Start opens the app straight away.
+  const u = await landing(n, { on: noSound })
+  await u.p.locator('.landing.is-here').waitFor()
+  await u.p.mouse.click(20, 300)
+  await u.p.locator('.is-barking').waitFor()
+  await u.p.locator('.is-barking').waitFor({ state: 'detached' })
+  assert.equal(await u.p.locator('.start').evaluate((a) => {
+    let stopped
+    addEventListener('click', (e) => { stopped = e.defaultPrevented; e.preventDefault() }, { once: true })
+    a.click()
+    return stopped
+  }), false)
+}
+
 for (const size of SIZES) {
   tests[`landing layout at ${size.join('x')}`] = async (n) => {
     const u = await landing(n, { size, reducedMotion: 'reduce' })

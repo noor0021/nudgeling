@@ -22,7 +22,7 @@ function Hill({ className }: { className: 'far' | 'near' }) {
  * sits down beside it. It must never import the store: loading it counts as a visit to the app.
  */
 export function Landing() {
-  const { stage, barking, bark } = useArrival()
+  const { stage, barking, bark, leave } = useArrival()
   return (
     <main className={`landing is-${stage} ${barking ? 'is-barking' : ''}`}>
       <Sun x={0} y={0} />
@@ -47,7 +47,7 @@ export function Landing() {
           </span>
         </button>
       </div>
-      <a className="btn btn-primary start" href="/app/">
+      <a className="btn btn-primary start" href="/app/" onClick={leave}>
         Start
       </a>
     </main>
