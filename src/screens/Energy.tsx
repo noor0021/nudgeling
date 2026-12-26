@@ -12,12 +12,18 @@ const LEVELS: { level: Level; name: string; hint: string; tile: string }[] = [
 
 export function Energy() {
   return (
-    <Page bg="sky">
+    <Page name="energy" bg="sky">
       <Sun x={328} y={196} className="sun-energy" />
       <Header base={100} title="How’s your energy today?" sub="Biscuit is happy with any answer." />
-      <Stage from={179} to={556} min={180}>
-        <Hill y={332} />
-        <Hill y={398} color="var(--hill-dark)" />
+      <Stage
+        from={179} to={556} min={180} ground={470}
+        hills={
+          <>
+            <Hill y={332} />
+            <Hill y={398} color="var(--hill-dark)" />
+          </>
+        }
+      >
         <Prop x={92} y={462}>
           <Bone scale={0.8} rotate={-18} />
         </Prop>

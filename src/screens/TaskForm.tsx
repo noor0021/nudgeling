@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { deleteTask, go, openTask, saveTask } from '../actions'
 import { Header, Page } from '../components/Page'
+import { Hill, Puppy, Stage } from '../components/Scene'
 import type { Task } from '../store'
 
 export function TaskForm({ task }: { task?: Task }) {
@@ -22,7 +23,7 @@ export function TaskForm({ task }: { task?: Task }) {
   }
 
   return (
-    <Page bg="meadow">
+    <Page name="form" bg="meadow">
       <div className="topbar">
         <button type="button" className="link" onClick={leave}>
           Back
@@ -88,6 +89,17 @@ export function TaskForm({ task }: { task?: Task }) {
           </div>
         )}
       </form>
+      <Stage
+        from={571} to={844} min={0} ground={695.2} boost={1.2} className="wide-only"
+        hills={
+          <>
+            <Hill y={582} />
+            <Hill y={648} color="var(--hill-dark)" />
+          </>
+        }
+      >
+        <Puppy y={695.2} scale={0.9} />
+      </Stage>
     </Page>
   )
 }

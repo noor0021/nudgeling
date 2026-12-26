@@ -52,7 +52,7 @@ export function Focus() {
         : 'Start'
 
   return (
-    <Page bg="cream" className="one-line-sub">
+    <Page name="focus" bg="cream" className="one-line-sub">
       <Header base={80} title="Focus time" sub={sub} />
       <div className="ring">
         <svg viewBox="0 0 270 270" aria-hidden="true">
@@ -75,8 +75,10 @@ export function Focus() {
           {t.text}
         </div>
       </div>
-      <Stage from={435} to={620} min={124}>
-        <Hill y={622} />
+      <Stage
+        from={435} to={620} min={124} ground={589} boost={1.45}
+        hills={<Hill y={622} />}
+      >
         <Puppy y={589} scale={0.75} />
       </Stage>
       <div className="m24 stack-bottom">

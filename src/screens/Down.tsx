@@ -37,10 +37,12 @@ export function Down() {
   }
 
   return (
-    <Page bg="down" className={playing ? 'is-playing' : ''}>
+    <Page name="down" bg="down" className={playing ? 'is-playing' : ''}>
       <Header base={72} title="Feeling down?" sub="Here’s some music. Biscuit will jam too." />
-      <Stage from={115} to={316} min={201} grow={false}>
-        <Hill y={232} />
+      <Stage
+        from={115} to={316} min={201} grow={false} ground={291.6} boost={1.2}
+        hills={<Hill y={232} />}
+      >
         <Puppy y={291.6} scale={0.8} className="jam" />
         <Prop x={96.5} y={237.5} className="note-a">
           <Note />

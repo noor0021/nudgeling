@@ -8,7 +8,7 @@ export function Habits() {
   const day = today()
   const count = habits.filter((h) => h.doneOn === day).length
   return (
-    <Page bg="sky">
+    <Page name="habits" bg="sky">
       <Header base={80} title="Tiny habits" sub="Missed days don’t reset anything." />
       <div className="habits">
         {habits.map((h) => {
@@ -30,8 +30,10 @@ export function Habits() {
       <p className="note habits-note" role="status">
         {count} of {habits.length} today. Every one counts.
       </p>
-      <Stage from={506} to={844} min={230}>
-        <Hill y={642} />
+      <Stage
+        from={506} to={844} min={230} ground={699.8} boost={1.65}
+        hills={<Hill y={642} />}
+      >
         <Puppy y={699.8} scale={0.65} />
       </Stage>
     </Page>

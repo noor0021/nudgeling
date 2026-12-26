@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 /**
- * A scrollable screen. Its inner column is always at least as tall as the phone.
+ * A scrollable screen. Its inner column is always at least as tall as the window.
  * While there is more below, a soft fade keeps the cards apart from the nav.
  */
-export function Page({ bg, children, className = '' }: { bg: string; children: ReactNode; className?: string }) {
+export function Page({
+  name, bg, children, className = '',
+}: { name: string; bg: string; children: ReactNode; className?: string }) {
   const page = useRef<HTMLElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState(false)
@@ -26,7 +28,8 @@ export function Page({ bg, children, className = '' }: { bg: string; children: R
   const background = `var(--bg-${bg})`
   return (
     <>
-      <main ref={page} className={`page ${className}`} style={{ background }}>
+      <div className="backdrop" style={{ background }} />
+      <main ref={page} className={`page page-${name} ${className}`}>
         <div ref={inner} className="page-inner">
           {children}
         </div>
@@ -39,7 +42,7 @@ export function Page({ bg, children, className = '' }: { bg: string; children: R
 /** Title and subtitle. `base` is the title's baseline in the PDF. */
 export function Header({ base, title, sub }: { base: number; title: string; sub?: string }) {
   return (
-    <header className="header" style={{ paddingTop: base - 28 }}>
+    <header className="header" style={{ '--top': `${base - 28}px` } as CSSProperties}>
       <h1 className="title">{title}</h1>
       {sub && <p className="subtitle">{sub}</p>}
     </header>

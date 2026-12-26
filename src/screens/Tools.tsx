@@ -1,7 +1,7 @@
 import { go, makeItTiny } from '../actions'
 import { Biscuit } from '../components/Biscuit'
 import { Header, Page } from '../components/Page'
-import { Hill, Stage } from '../components/Scene'
+import { Hill, Puppy, Stage } from '../components/Scene'
 import { getState, type RouteName } from '../store'
 
 const TILES: { name: string; hint: string; tile: string; to: RouteName | 'tiny' }[] = [
@@ -18,7 +18,7 @@ const TILES: { name: string; hint: string; tile: string; to: RouteName | 'tiny' 
 
 export function Tools() {
   return (
-    <Page bg="linen">
+    <Page name="tools" bg="linen">
       <Header base={80} title="Toolbox" sub="Pick what helps right now." />
       <div className="tiles">
         {TILES.map((t) => (
@@ -37,8 +37,9 @@ export function Tools() {
           <Biscuit scale={0.6} />
         </div>
       </div>
-      <Stage from={656} to={844} min={120}>
-        <Hill y={652} />
+      <Stage from={656} to={844} min={120} ground={712} boost={1.3} hills={<Hill y={652} />}>
+        {/* Biscuit sits in the last tile on phones, and on the hill when there is room. */}
+        <Puppy y={712} scale={0.8} className="roomy-only" />
       </Stage>
     </Page>
   )

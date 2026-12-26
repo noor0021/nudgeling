@@ -39,7 +39,7 @@ export function Bones() {
   const more = SLOTS - filled
 
   return (
-    <Page bg="linen">
+    <Page name="bones" bg="linen">
       <Header base={84} title="Biscuit’s collection" sub="Every bone is a time you started." />
       <section className="card collection">
         <p className="count">
@@ -67,9 +67,15 @@ export function Bones() {
       <p className="note">
         {full ? 'Biscuit has a new kennel. Saved bones stay.' : `${more} more for a new kennel. Saved bones stay.`}
       </p>
-      <Stage from={563} to={844} min={236}>
-        <Hill y={572} />
-        <Hill y={642} color="var(--hill-dark)" />
+      <Stage
+        from={563} to={844} min={236} ground={700.2} cx={225} boost={1.2}
+        hills={
+          <>
+            <Hill y={572} />
+            <Hill y={642} color="var(--hill-dark)" />
+          </>
+        }
+      >
         <Puppy x={130} y={700.2} scale={0.72} />
         <Prop x={292} y={648.25}>
           <Kennel isNew={full} />

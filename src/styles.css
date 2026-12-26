@@ -2,8 +2,14 @@
 @import '@fontsource/nunito-sans/500.css';
 @import '@fontsource/nunito-sans/700.css';
 
-/* All sizes below are measured from docs/design.pdf at 390x844. */
+/*
+ * Base sizes are measured from docs/design.pdf at 390x844. The end of the file adapts them:
+ * small and short phones, tablets, then wide screens.
+ */
 :root {
+  --g20: 20px; /* side margin of cards */
+  --g24: 24px; /* side margin of titles and buttons */
+
   --text: #3d405b;
   --paper: #fffdf8;
   --green: #4f6f5a;
@@ -44,7 +50,8 @@ body {
   margin: 0;
   font: 500 16px/24px var(--body);
   color: var(--text);
-  background: #e6ebe2;
+  background: var(--bg-sky);
+  overflow: hidden;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -77,74 +84,32 @@ button {
   outline-offset: 2px;
 }
 
-/* ---------- desk + phone ---------- */
-.desk {
-  min-height: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: center;
-  justify-content: center;
-  gap: 20px 32px;
-  padding: 16px;
-}
-.phone {
-  container: phone / size;
+/* ---------- app ---------- */
+.app {
+  container: app / size;
   position: relative;
-  flex: none;
-  box-sizing: content-box;
-  width: 390px;
-  /* Shorter windows get a shorter phone, so it always fits on screen. */
-  height: clamp(480px, 100dvh - 52px, 844px);
-  border: 10px solid #3d405b;
-  border-radius: 54px;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
-  background: var(--bg-meadow);
 }
-.demo {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.brand,
+.demo,
+.wide-only,
+.roomy-only {
+  display: none;
 }
 .demo button {
-  padding: 8px 16px;
+  padding: 7px 14px;
   border-radius: 999px;
   background: var(--paper);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 18px;
   font-weight: 700;
-}
-@media (max-width: 680px) {
-  .demo {
-    flex-flow: row wrap;
-    justify-content: center;
-  }
-  .phone {
-    height: clamp(480px, 100dvh - 106px, 844px);
-  }
-}
-/* On a real phone the app is the whole screen, with no frame and no demo buttons. */
-@media (max-width: 480px), (max-height: 480px) {
-  .desk {
-    padding: 0;
-    height: 100dvh;
-    min-height: 0;
-    flex-wrap: nowrap;
-  }
-  .phone {
-    width: 100%;
-    max-width: 560px;
-    height: 100%;
-    border: 0;
-    border-radius: 0;
-  }
-  .demo {
-    display: none;
-  }
 }
 
 /* ---------- page ---------- */
 .screen,
+.backdrop,
 .page {
   position: absolute;
   inset: 0;
@@ -189,8 +154,14 @@ button {
 .page-inner > .stage {
   position: relative;
 }
+.cast {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .hill {
   position: absolute;
+  top: var(--top);
   left: 0;
   right: 0;
   pointer-events: none;
@@ -210,6 +181,10 @@ button {
   position: absolute;
   pointer-events: none;
 }
+.sun {
+  top: var(--top);
+  right: var(--right);
+}
 .prop {
   transform: translate(-50%, -50%);
 }
@@ -222,8 +197,7 @@ button {
 
 /* ---------- type ---------- */
 .header {
-  padding-left: 24px;
-  padding-right: 24px;
+  padding: var(--top) var(--g24) 0;
 }
 .title {
   font: 600 30px/36px var(--head);
@@ -252,7 +226,7 @@ button {
   font-weight: 700;
 }
 .note {
-  padding: 0 24px;
+  padding: 0 var(--g24);
   text-align: center;
   font-size: 15px;
 }
@@ -323,7 +297,7 @@ button {
   gap: 10px;
 }
 .m24 {
-  margin: 0 24px;
+  margin: 0 var(--g24);
 }
 .stack-bottom {
   display: grid;
@@ -382,7 +356,7 @@ button {
 .levels {
   display: grid;
   gap: 12px;
-  padding: 0 20px 72px;
+  padding: 0 var(--g20) 72px;
 }
 .level {
   display: flex;
@@ -405,7 +379,7 @@ button {
 .tasks {
   display: grid;
   gap: 12px;
-  margin: 35px 20px 0;
+  margin: 35px var(--g20) 0;
 }
 .task {
   display: flex;
@@ -475,14 +449,14 @@ button {
   text-align: center;
 }
 .resting {
-  margin: 16px 20px 0;
+  margin: 16px var(--g20) 0;
   text-align: center;
   font-size: 14px;
   line-height: 20px;
 }
 .resting + .btn {
   width: auto;
-  margin: 21px 20px 0;
+  margin: 21px var(--g20) 0;
 }
 .links {
   display: flex;
@@ -491,7 +465,7 @@ button {
   margin-top: 4px;
 }
 .tasks-resting {
-  margin: 6px 20px 12px;
+  margin: 6px var(--g20) 12px;
 }
 
 /* ---------- 3 just 2 minutes ---------- */
@@ -499,7 +473,7 @@ button {
   display: flex;
   justify-content: space-between;
   height: 90px;
-  padding: 56px 24px 0;
+  padding: 56px var(--g24) 0;
   line-height: 24px;
 }
 .topbar .link {
@@ -510,7 +484,7 @@ button {
   flex-direction: column;
   justify-content: center;
   min-height: 156px;
-  margin: 25px 24px 0;
+  margin: 25px var(--g24) 0;
   padding: 16px 24px;
   text-align: center;
 }
@@ -534,9 +508,9 @@ button {
 .actions {
   display: grid;
   gap: 12px;
-  margin: 0 24px 12px;
+  margin: 0 var(--g24) 12px;
 }
-@container phone (min-height: 500px) {
+@container app (min-height: 500px) {
   .page-inner > .actions.is-sticky {
     position: sticky;
     bottom: 16px;
@@ -551,7 +525,7 @@ button {
 .form {
   display: flex;
   flex-direction: column;
-  padding: 24px 20px 40px;
+  padding: 24px var(--g20) 40px;
 }
 .form .label {
   margin-bottom: 7px;
@@ -574,7 +548,7 @@ button {
 
 /* ---------- 4 collection ---------- */
 .collection {
-  margin: 37px 20px 0;
+  margin: 37px var(--g20) 0;
   padding: 22px;
 }
 .count {
@@ -618,7 +592,7 @@ button {
 
 /* ---------- 5 safe corner ---------- */
 .safe-card {
-  margin: 59px 20px 0;
+  margin: 59px var(--g20) 0;
   padding: 18px;
   border-radius: 24px;
 }
@@ -639,7 +613,7 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin: 33px 20px 0;
+  margin: 33px var(--g20) 0;
 }
 .tile {
   display: flex;
@@ -724,7 +698,7 @@ button {
 
 /* ---------- 9 brain dump ---------- */
 .dump-form {
-  padding: 36px 20px 0;
+  padding: 36px var(--g20) 0;
 }
 .dump-form .label {
   margin-bottom: 11px;
@@ -735,7 +709,7 @@ button {
 .thoughts {
   display: grid;
   gap: 12px;
-  margin: 12px 20px;
+  margin: 12px var(--g20);
 }
 .thought {
   display: flex;
@@ -759,7 +733,7 @@ button {
 .habits {
   display: grid;
   gap: 12px;
-  margin: 37px 20px 0;
+  margin: 37px var(--g20) 0;
 }
 .habit {
   display: flex;
@@ -785,7 +759,7 @@ button {
   flex-direction: column;
   justify-content: center;
   min-height: 132px;
-  margin: 47px 24px 12px;
+  margin: 47px var(--g24) 12px;
   padding: 16px 20px;
   border-radius: 16px;
   text-align: center;
@@ -935,7 +909,7 @@ button {
 }
 
 /* ---------- small phones ---------- */
-@container phone (max-width: 383px) {
+@container app (max-width: 383px) {
   /* keeps the sun off the words */
   .sun-today {
     margin-top: -26px;
@@ -944,7 +918,7 @@ button {
     margin-top: 40px;
   }
 }
-@container phone (max-width: 345px) {
+@container app (max-width: 345px) {
   .title {
     font-size: 27px;
   }
@@ -959,7 +933,7 @@ button {
   }
 }
 /* Short phones, and phone browsers with their bars showing: less empty space, same type. */
-@container phone (max-height: 740px) {
+@container app (max-height: 740px) {
   .page-inner {
     margin-top: -28px;
     min-height: calc(100% + 28px);
@@ -981,5 +955,348 @@ button {
   }
   .welcome-actions {
     padding-bottom: 104px;
+  }
+}
+
+/* ---------- tablets: one centred column, hills across the whole width ---------- */
+@media (min-width: 600px) {
+  :root {
+    --side: calc((100vw - 600px) / 2);
+  }
+  .page-inner {
+    padding: 28px var(--side) 0; /* room for the demo buttons */
+  }
+  .page-inner > .stage {
+    margin-inline: calc(-1 * var(--side));
+  }
+  .sun {
+    top: calc(var(--top) + 28px);
+    right: calc(var(--right) + var(--side));
+  }
+  .tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tile-puppy {
+    display: none;
+  }
+  .roomy-only {
+    display: block;
+  }
+  .page-tools .stage {
+    min-height: 210px;
+  }
+  .demo {
+    position: absolute;
+    z-index: 6;
+    top: 12px;
+    left: calc(var(--side) + var(--g24));
+    display: flex;
+    gap: 8px;
+  }
+}
+
+/*
+ * ---------- wide: laptops, desktops, tablets and phones on their side ----------
+ * Nav on top, content in a column on the left, Biscuit on the hills beside it.
+ *   --col     width of the content column
+ *   --ground  height of the grass Biscuit stands on, from the bottom of the window
+ *   --k       how much bigger the cast is than on a phone
+ */
+@media (min-width: 900px), (min-width: 600px) and (max-height: 520px) {
+  :root {
+    --g20: 0px;
+    --g24: 0px;
+    --side: 0px;
+    --pad: max(5vw, (100vw - 1240px) / 2);
+    --bar: 92px;
+    --col: 460px;
+    --ground: 150px;
+    --k: 1.2;
+  }
+  .page {
+    top: var(--bar);
+    scrollbar-width: thin;
+    scrollbar-color: #3d405b40 transparent;
+  }
+  .page::-webkit-scrollbar {
+    display: initial;
+  }
+  .screen:has(+ .brand) .fade {
+    display: none;
+  }
+  .page-inner {
+    justify-content: center;
+    min-height: 100%;
+    margin-top: 0;
+    padding: 12px calc(100% - var(--pad) - var(--col)) 68px var(--pad);
+  }
+
+  /* scenery */
+  .page-inner > .stage {
+    position: fixed;
+    inset: 0;
+    min-height: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .stage + * {
+    margin-top: 28px;
+  }
+  .wide-only {
+    display: block;
+  }
+  .hill {
+    top: calc(100% - var(--ground) - var(--up) * var(--k) * 1px);
+  }
+  .hill svg {
+    height: calc(80px * var(--k));
+  }
+  .cast {
+    --z: calc(var(--k) * var(--boost));
+    inset: auto;
+    left: calc((100% + var(--col)) / 2);
+    bottom: calc(var(--ground) - var(--below) * var(--z) * 1px);
+    width: 390px;
+    height: calc(var(--h) * 1px);
+    transform: translateX(calc(-50% - var(--off) * var(--z) * 1px)) scale(var(--z));
+    transform-origin: 50% 100%;
+  }
+  .sun {
+    position: fixed;
+    top: calc(var(--bar) + 20px);
+    right: calc(var(--pad) + 20px);
+    margin: 0;
+    scale: 1.25;
+  }
+
+  /* top bar */
+  .brand {
+    position: absolute;
+    z-index: 5;
+    top: 16px;
+    left: var(--pad);
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 16px;
+    font: 600 24px/30px var(--head);
+  }
+  .nav {
+    inset: 16px var(--pad) auto auto;
+    width: 400px;
+    margin: 0;
+  }
+  .demo {
+    top: auto;
+    left: auto;
+    bottom: 18px;
+    right: var(--pad);
+  }
+
+  /* type and spacing */
+  .title {
+    font-size: 40px;
+    line-height: 48px;
+  }
+  .subtitle {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .header {
+    padding-top: 0;
+  }
+  .topbar {
+    height: 52px;
+    padding: 0;
+  }
+  .tasks,
+  .step,
+  .collection,
+  .safe-card,
+  .tiles,
+  .habits,
+  .pick-card,
+  .buddy-clock,
+  .ring {
+    margin-top: 28px;
+  }
+  .tasks-resting {
+    margin-top: 6px;
+  }
+  .stack-bottom,
+  .welcome-actions {
+    padding-bottom: 0;
+  }
+  .below {
+    margin-bottom: 0;
+  }
+  .nav-space {
+    height: 0;
+  }
+  .page-inner > .actions.is-sticky {
+    position: relative;
+    bottom: auto;
+  }
+  .page-inner > .actions + .link {
+    margin-bottom: 0;
+  }
+  .form {
+    padding-bottom: 0;
+  }
+
+  /* the question sits in the middle, with the three answers side by side */
+  .page-energy {
+    --ground: 236px;
+  }
+  .page-energy .page-inner {
+    justify-content: space-between;
+    padding: 12px max(var(--pad), (100% - 960px) / 2) 80px;
+    text-align: center;
+  }
+  .page-energy .cast {
+    left: 50%;
+  }
+  .page-energy .levels {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding-bottom: 0;
+  }
+  .page-energy .level {
+    height: 84px;
+    padding: 0 24px;
+    border-radius: 22px;
+  }
+
+  .page-tools {
+    --col: clamp(540px, 56vw, 720px);
+  }
+  .slots {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .safe-note {
+    height: clamp(160px, 34vh, 340px);
+  }
+
+  /* thoughts go beside the box you park them from */
+  .page-dump .page-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 48px;
+    padding: 6vh var(--pad) 68px;
+  }
+  .page-dump .header {
+    grid-column: 1 / -1;
+  }
+  .page-dump .dump-form {
+    grid-row: 2 / span 2;
+  }
+  .page-dump .thoughts {
+    margin-top: 71px;
+    align-content: start;
+  }
+  .page-dump .note {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 1100px) and (min-height: 521px) {
+  :root {
+    --col: 500px;
+    --k: 1.5;
+  }
+}
+/* a high-energy day fits in two columns */
+@media (min-width: 1240px) and (min-height: 521px) {
+  .page-today.has-many {
+    --col: min(56vw, 720px);
+  }
+  .has-many .tasks {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1300px) and (min-height: 760px) {
+  :root {
+    --col: 540px;
+    --ground: 190px;
+    --k: 1.8;
+  }
+  .page-energy {
+    --ground: 260px;
+  }
+}
+/* large monitors: the same page, a size up */
+@media (min-width: 1800px) and (min-height: 960px) {
+  :root {
+    --ground: 240px;
+    --k: 2.2;
+  }
+}
+
+/* phones on their side */
+@media (min-width: 600px) and (max-height: 520px) {
+  :root {
+    --bar: 0px;
+    --col: 52vw;
+    --ground: 64px;
+    --k: 0.95;
+  }
+  .page-inner {
+    padding-block: 20px;
+  }
+  .brand,
+  .demo {
+    display: none;
+  }
+  .nav {
+    top: 12px;
+    width: calc(48vw - 2 * var(--pad) - 20px);
+  }
+  .title {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  .subtitle {
+    margin-top: 6px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .sun {
+    top: 88px;
+    scale: 0.9;
+  }
+  .ring {
+    width: 150px;
+    margin-top: 20px;
+  }
+  .ring-clock {
+    font-size: 40px;
+  }
+  .page-focus .stage + * {
+    margin-top: 20px;
+  }
+  .page-tools {
+    --col: 52vw;
+  }
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .page-energy {
+    --ground: 108px;
+  }
+  .page-energy .page-inner {
+    padding-block: 20px;
+  }
+  .page-energy .level {
+    height: 64px;
+    padding: 0 16px;
+  }
+  .page-dump .page-inner {
+    display: flex;
+    padding: 20px calc(100% - var(--pad) - var(--col)) 20px var(--pad);
+  }
+  .page-dump .thoughts {
+    margin-top: 12px;
   }
 }

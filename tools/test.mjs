@@ -350,7 +350,12 @@ tests['reduced motion stops every animation'] = async (n) => {
 }
 
 /* ---------- responsive: every screen at every size ---------- */
-const SIZES = [[320, 568], [360, 640], [375, 553], [390, 664], [390, 844], [430, 932], [768, 1024], [844, 390], [1280, 640], [1440, 900]]
+const SIZES = [
+  [320, 568], [360, 640], [375, 553], [390, 664], [390, 844], [430, 932], // phones
+  [667, 375], [844, 390], [932, 430], // phones on their side
+  [600, 960], [768, 1024], [820, 1180], // tablets
+  [900, 600], [1024, 768], [1180, 820], [1280, 640], [1440, 900], [1920, 1080], [2560, 1440], // wide
+]
 const SCREENS = ['energy', 'today', 'today-high', 'just2', 'just2-run', 'just2-end', 'form', 'bones', 'safe', 'tools', 'down', 'focus', 'dump', 'habits', 'buddy', 'pick', 'welcome']
 for (const size of SIZES) {
   tests[`layout at ${size.join('x')}`] = async (n) => {
@@ -371,16 +376,22 @@ for (const size of SIZES) {
       await u.p.locator('h1').waitFor()
       const problems = await u.p.evaluate((mustShow) => {
         const out = []
-        const phone = document.querySelector('.phone')
+        const phone = document.querySelector('.app')
         const page = document.querySelector('.page')
         const P = phone.getBoundingClientRect()
         const edge = phone.clientLeft
         if (document.documentElement.scrollWidth > innerWidth) out.push('page scrolls sideways')
         if (page.scrollWidth > page.clientWidth) out.push('screen scrolls sideways')
-        if (P.bottom > innerHeight + 1 || P.top < -1) out.push('phone does not fit the window')
+        if (P.width !== innerWidth || P.height !== innerHeight) out.push('app does not fill the window')
+        for (const h of page.querySelectorAll('.hill')) {
+          const b = h.getBoundingClientRect()
+          if (b.width && (b.left > 0 || b.right < innerWidth)) out.push('hills stop short of the edge')
+        }
         const box = (e) => e.getBoundingClientRect()
         const hit = (a, b, slack = 0) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack
-        const navTop = document.querySelector('.nav')?.getBoundingClientRect().top ?? P.bottom - edge
+        const bar = document.querySelector('.nav')?.getBoundingClientRect()
+        const navBelow = bar && bar.top > innerHeight / 2
+        const navTop = navBelow ? bar.top : P.bottom
         for (const b of mustShow ? page.querySelectorAll('.level, .btn-primary') : [])
           if (box(b).bottom > navTop) out.push(`needs a scroll: ${b.textContent}`)
         const words = []
@@ -406,20 +417,29 @@ for (const size of SIZES) {
         }
         const sun = page.querySelector('.sun')
         if (sun) {
-          const s = box(sun), cx = s.left + 42, cy = s.top + 42
+          const s = box(sun), cx = s.left + s.width / 2, cy = s.top + s.height / 2
           for (const [t, r] of words) {
             // ignore the empty line space above capital letters
             const top = r.top + r.height * 0.22
             const dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(top - cy, 0, cy - r.bottom)
-            if (Math.hypot(dx, dy) < 41) out.push(`sun touches: ${t}`)
+            if (Math.hypot(dx, dy) < s.width / 2 - 1) out.push(`sun touches: ${t}`)
           }
+        }
+        // Nav, name and demo buttons must not sit on top of the page, before or after scrolling.
+        const extras = [...document.querySelectorAll('.brand, .nav, .demo button')].filter((e) => box(e).width)
+        for (const e of extras) {
+          for (const [t, r] of words) if (e.className !== 'nav' && hit(box(e), r, 1)) out.push(`${e.textContent} covers: ${t}`)
+          for (const o of extras) if (o !== e && hit(box(e), box(o))) out.push(`${e.textContent} / ${o.textContent} overlap`)
+          for (const dog of page.querySelectorAll('.puppy')) if (!(navBelow && e.className === 'nav') && box(dog).width && hit(box(e), box(dog), 2)) out.push(`${e.textContent} covers Biscuit`)
         }
         page.scrollTop = 1e6
         const nav = document.querySelector('.nav')
-        if (nav) for (const c of [...controls, ...page.querySelectorAll('p')]) if (c.textContent + c.id && hit(box(c), box(nav), 1)) out.push(`nav covers: ${c.textContent || c.id}`)
+        const last = [...page.querySelectorAll('.page-inner > :not(.stage, .sun, .nav-space)')].at(-1)
+        if (box(last).bottom > innerHeight + 1) out.push('the end cannot be reached by scrolling')
+        if (navBelow) for (const c of [...controls, ...page.querySelectorAll('p')]) if (c.textContent + c.id && hit(box(c), box(nav), 1)) out.push(`nav covers: ${c.textContent || c.id}`)
         return out
         // The main action shows without scrolling, even with a phone browser's bars taking space.
-      }, size[1] >= 640 && size[1] > size[0] && !['today-high', 'form'].includes(name))
+      }, (size[1] >= 640 || size[0] >= 840) && !['today-high', 'form'].includes(name) && !(size[1] < 450 && name === 'today'))
       assert.deepEqual(problems, [], `${name} at ${size.join('x')}`)
     }
   }

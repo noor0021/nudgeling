@@ -23,7 +23,7 @@ export function JustTwo({ task, tiny }: { task: Task; tiny: boolean }) {
   }
 
   return (
-    <Page bg="cream">
+    <Page name="just2" bg="cream">
       <div className="topbar">
         <button type="button" className="link" onClick={() => go({ name: 'today' })}>
           Back
@@ -56,9 +56,15 @@ export function JustTwo({ task, tiny }: { task: Task; tiny: boolean }) {
           </>
         )}
       </section>
-      <Stage from={330} to={668} min={222}>
-        <Hill y={462} />
-        <Hill y={528} color="var(--hill-dark)" />
+      <Stage
+        from={330} to={668} min={222} ground={551.2} cx={205}
+        hills={
+          <>
+            <Hill y={462} />
+            <Hill y={528} color="var(--hill-dark)" />
+          </>
+        }
+      >
         {!started && !hadBone && (
           <Prop x={262} y={534}>
             <Bone scale={1.2} rotate={-12} />

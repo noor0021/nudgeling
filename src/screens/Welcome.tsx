@@ -5,11 +5,17 @@ import { getState } from '../store'
 
 export function Welcome() {
   return (
-    <Page bg="sky">
+    <Page name="welcome" bg="sky">
       <Header base={100} title="Good to see you" sub="No overdue pile. Nothing to explain." />
-      <Stage from={143} to={590} min={260}>
-        <Hill y={422} />
-        <Hill y={488} color="var(--hill-dark)" />
+      <Stage
+        from={143} to={590} min={260} ground={500.4}
+        hills={
+          <>
+            <Hill y={422} />
+            <Hill y={488} color="var(--hill-dark)" />
+          </>
+        }
+      >
         <Puppy y={500.4} scale={1.2} />
       </Stage>
       <div className="m24 stack-bottom welcome-actions">

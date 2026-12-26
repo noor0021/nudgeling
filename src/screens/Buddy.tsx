@@ -7,7 +7,7 @@ const LENGTH = 25 * MIN
 export function Buddy() {
   const t = useTimer('buddy', LENGTH)
   return (
-    <Page bg="cream">
+    <Page name="buddy" bg="cream">
       <Header
         base={80}
         title="Study buddy"
@@ -16,8 +16,10 @@ export function Buddy() {
       <div className="buddy-clock" role="timer">
         {t.text}
       </div>
-      <Stage from={253} to={620} min={250}>
-        <Hill y={622} />
+      <Stage
+        from={253} to={620} min={250} ground={556}
+        hills={<Hill y={622} />}
+      >
         <Puppy y={556} scale={1} pose="laptop" />
       </Stage>
       <div className="m24 stack-bottom">

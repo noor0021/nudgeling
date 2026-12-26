@@ -1,27 +1,42 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
 import { Biscuit, BOX, type Pose } from './Biscuit'
 
 /**
- * Scenery is placed with the y values of the 390x844 PDF pages. A Stage is the free
- * space between the content above and below it. It stretches with the phone, and
- * everything on it keeps its relative place, so 844px is exact and other heights still work.
+ * Scenery is placed with the y values of the 390x844 PDF pages.
+ *
+ * Phones and tablets: a Stage is the free space between the content above and below it.
+ * It stretches with the screen and everything keeps its relative place, so 844px is exact.
+ *
+ * Wide screens: the Stage fills the window behind the content. The hills run the full width
+ * and the cast (Biscuit and props) stands beside the content, scaled up as one drawing.
+ * `ground` is the y Biscuit stands on, `cx` the middle of the cast, and `boost` evens out
+ * Biscuit's size where the phone page draws him small. See "wide" in styles.css.
  */
-const Range = createContext<[number, number]>([0, 844])
+type Range = { from: number; to: number; ground: number }
+const StageRange = createContext<Range>({ from: 0, to: 844, ground: 844 })
+
+const vars = (v: Record<string, string | number>) => v as CSSProperties
 
 export function Stage({
-  from, to, min, grow = true, children,
-}: { from: number; to: number; min: number; grow?: boolean; children?: ReactNode }) {
+  from, to, min, ground, cx = 195, boost = 1, grow = true, className = '', hills, children,
+}: {
+  from: number; to: number; min: number; ground: number; cx?: number; boost?: number; grow?: boolean
+  className?: string; hills: ReactNode; children?: ReactNode
+}) {
   return (
-    <Range.Provider value={[from, to]}>
-      <div className="stage" style={{ flexBasis: min, flexGrow: grow ? 1 : 0 }}>
-        {children}
+    <StageRange.Provider value={{ from, to, ground }}>
+      <div className={`stage ${className}`} style={{ flexBasis: min, flexGrow: grow ? 1 : 0 }}>
+        {hills}
+        <div className="cast" style={vars({ '--h': to - from, '--below': to - ground, '--off': cx - 195, '--boost': boost })}>
+          {children}
+        </div>
       </div>
-    </Range.Provider>
+    </StageRange.Provider>
   )
 }
 
 function useTop() {
-  const [from, to] = useContext(Range)
+  const { from, to } = useContext(StageRange)
   return (y: number) => `${((y - from) / (to - from)) * 100}%`
 }
 
@@ -31,8 +46,9 @@ const fromCentre = (x: number) => `calc(50% + ${x - 195}px)`
 /** One hill. `y` is the top of its curve in the PDF; the shape never changes. */
 export function Hill({ y, color = 'var(--hill-light)' }: { y: number; color?: string }) {
   const top = useTop()
+  const { ground } = useContext(StageRange)
   return (
-    <div className="hill" style={{ top: top(y) }} aria-hidden="true">
+    <div className="hill" style={vars({ '--top': top(y), '--up': Math.max(ground - y, 40) })} aria-hidden="true">
       <svg viewBox="0 0 390 72" preserveAspectRatio="none">
         <path d="M0 52C90 0 170 20 240 44C310 68 350 40 390 18V72H0Z" fill={color} />
       </svg>
@@ -75,7 +91,7 @@ export function Prop({ x, y, className = '', children }: { x: number; y: number;
   )
 }
 
-/** Sun, 62px in from the right edge on most pages. x,y are its centre. */
+/** Sun with its pale halo. x,y are its centre. */
 export function Sun({ x, y, className = '' }: { x: number; y: number; className?: string }) {
   return (
     <svg
@@ -84,7 +100,7 @@ export function Sun({ x, y, className = '' }: { x: number; y: number; className?
       height="84"
       viewBox="0 0 84 84"
       aria-hidden="true"
-      style={{ right: 390 - x - 42, top: y - 42 }}
+      style={vars({ '--right': `${390 - x - 42}px`, '--top': `${y - 42}px` })}
     >
       <circle cx="42" cy="42" r="42" fill="#FBF0CC" opacity="0.6" />
       <circle cx="42" cy="42" r="26" fill="#F8E3A1" />

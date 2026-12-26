@@ -41,7 +41,7 @@ for (const [i, name] of PAGES.entries()) {
       const inner = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent
       rows.push({ t: str, x: rect.left, base: rect.top + (rect.height - inner) / 2 + m.fontBoundingBoxAscent, size: parseFloat(st.fontSize) })
     }
-    const w = document.createTreeWalker(document.querySelector('.phone'), NodeFilter.SHOW_TEXT)
+    const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT)
     while (w.nextNode()) {
       const n = w.currentNode
       if (!n.data.trim()) continue

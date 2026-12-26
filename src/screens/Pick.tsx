@@ -10,7 +10,7 @@ export function Pick() {
   const none = open.length === 0
 
   return (
-    <Page bg="meadow">
+    <Page name="pick" bg="meadow">
       <Header base={80} title="Pick for me" sub="No deciding. Just tap." />
       <section className="card pick-card" aria-live="polite">
         <h2>{none ? 'All done for today' : (picked?.title ?? 'Which one first?')}</h2>
@@ -39,8 +39,10 @@ export function Pick() {
           </>
         )}
       </div>
-      <Stage from={438} to={844} min={250}>
-        <Hill y={622} />
+      <Stage
+        from={438} to={844} min={250} ground={679} boost={1.45}
+        hills={<Hill y={622} />}
+      >
         <Puppy y={679} scale={0.75} />
       </Stage>
     </Page>

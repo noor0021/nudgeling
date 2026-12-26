@@ -45,7 +45,7 @@ export function Today() {
   const nothingLeft = !firstUnfinished(s)
 
   return (
-    <Page bg="meadow">
+    <Page name="today" bg="meadow" className={visible.length > 5 ? 'has-many' : ''}>
       <Sun x={338} y={46} className="sun-today" />
       <Header base={92} title={COPY[level].title} sub={COPY[level].sub} />
       <ul className="tasks">
@@ -82,9 +82,15 @@ export function Today() {
           ))}
         </ul>
       )}
-      <Stage from={571} to={844} min={196}>
-        <Hill y={582} />
-        <Hill y={648} color="var(--hill-dark)" />
+      <Stage
+        from={571} to={844} min={196} ground={695.2} cx={330} boost={1.75}
+        hills={
+          <>
+            <Hill y={582} />
+            <Hill y={648} color="var(--hill-dark)" />
+          </>
+        }
+      >
         <Puppy x={330} y={695.2} scale={0.6} />
       </Stage>
     </Page>

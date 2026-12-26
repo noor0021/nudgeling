@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { doToday, parkThought } from '../actions'
 import { Header, Page } from '../components/Page'
+import { Hill, Stage } from '../components/Scene'
 import { useStore } from '../store'
 
 export function Dump() {
@@ -20,7 +21,7 @@ export function Dump() {
   }
 
   return (
-    <Page bg="meadow">
+    <Page name="dump" bg="meadow">
       <Header base={80} title="Brain dump" sub="Park it here and get back to now." />
       <form className="dump-form" onSubmit={park}>
         <label className="label" htmlFor="thought">
@@ -62,6 +63,7 @@ export function Dump() {
         {moved ? `“${moved}” is on today’s list.` : dumps.length === 0 ? 'Nothing parked. Quiet in here.' : ''}
       </p>
       <div className="nav-space" />
+      <Stage from={571} to={844} min={0} ground={695} className="wide-only" hills={<Hill y={655} />} />
     </Page>
   )
 }

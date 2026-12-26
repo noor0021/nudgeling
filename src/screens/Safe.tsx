@@ -5,7 +5,7 @@ import { update, useStore } from '../store'
 export function Safe() {
   const { note } = useStore()
   return (
-    <Page bg="safe">
+    <Page name="safe" bg="safe">
       <Sun x={320} y={84} />
       <Header base={148} title="Safe Corner" sub="Biscuit just listens. It stays on your phone." />
       <section className="card safe-card">
@@ -25,9 +25,15 @@ export function Safe() {
           }}
         />
       </section>
-      <Stage from={538} to={844} min={250}>
-        <Hill y={582} color="#D3DCE8" />
-        <Hill y={662} color="#C3D3CF" />
+      <Stage
+        from={538} to={844} min={250} ground={709.6} boost={1.35}
+        hills={
+          <>
+            <Hill y={582} color="#D3DCE8" />
+            <Hill y={662} color="#C3D3CF" />
+          </>
+        }
+      >
         <Puppy y={709.6} scale={0.8} />
       </Stage>
     </Page>

@@ -10,8 +10,10 @@ spacing, wording and artwork. Do not redesign or add a style of our own. Where t
 If this file or older code conflicts with the build prompt, the prompt wins.
 
 ## Rules
-- Phone size 390x844. On desktop, centered in a phone frame that shrinks with short windows. At 480px wide or less the
-  app fills the screen. Demo buttons sit outside the frame: Next morning, Come back after 5 days, Start over.
+- Responsive website, no phone frame (this replaces the frame in the original prompt). 390x844 must keep matching the PDF.
+  Under 600px: the PDF layout. Tablets: one centred 600px column, hills full width. From 900px, or on a phone held
+  sideways: nav on top, content on the left, a bigger Biscuit on full-width hills on the right.
+- Demo buttons (Next morning, Come back after 5 days, Start over) show from 600px wide, outside the content.
 - Fonts: Fraunces 600 for headings, Nunito Sans 500 and 700 for everything else (self-hosted via @fontsource).
 - No guilt: no overdue, no red, no broken streaks. Missed days change nothing.
 - Biscuit blinks and wags gently. Respect `prefers-reduced-motion`.
@@ -23,8 +25,9 @@ If this file or older code conflicts with the build prompt, the prompt wins.
 ## Layout
 - `src/store.ts` state, localStorage, demo clock (`dayOffset`), days-away check. `src/actions.ts` every rule and change.
   `src/timer.ts` timers. `src/audio.ts` generated music.
-- `src/components/Scene.tsx` places hills, Biscuit and props using the y values of the PDF page. A `Stage` is the free
-  space between content; it stretches with the phone, so 844px matches the PDF and other heights still work.
+- `src/components/Scene.tsx` places hills, Biscuit and props using the y values of the PDF page. On phones and tablets a
+  `Stage` is the free space between content and stretches with the screen. On wide screens it fills the window behind
+  the content and its cast is scaled as one drawing (`--k`, `--ground`, `--col` in `src/styles.css`).
 - `src/components/` also has Biscuit and Bone (one SVG each), Page/Header, Nav. `src/screens/` has one file per screen.
 
 ## Colors
@@ -35,6 +38,6 @@ Biscuit: fur #E6BC8E, ears #B98560, muzzle/belly #FBF0E0, paws/tail #D9A97A, col
 
 ## Commands
 - `npm run dev` (port 5173), `npm run build` (tsc + vite).
-- `npm test` (dev server running): every rule, plus every screen at 10 sizes. `node tools/test.mjs <words>` runs some.
+- `npm test` (dev server running): every rule, plus every screen at 19 window sizes. `node tools/test.mjs <words>` runs some.
 - `node tools/compare.mjs <pdf pages dir> <out dir>`: side by side and pixel diff against the PDF pages
   (p1.png to p13.png at 780x1688, rendered in sRGB).

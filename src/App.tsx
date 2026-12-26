@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react'
-import { energyToday } from './actions'
+import { energyToday, go } from './actions'
 import { Nav } from './components/Nav'
 import { Bones } from './screens/Bones'
 import { Buddy } from './screens/Buddy'
@@ -87,13 +87,15 @@ export function App() {
   const { key, el, tab } = screenFor(s)
 
   return (
-    <div className="desk">
-      <div className="phone">
-        <div key={key} className="screen">
-          {el}
-        </div>
-        {tab && <Nav active={tab} />}
+    <div className="app">
+      <div key={key} className="screen">
+        {el}
       </div>
+      <button type="button" className="brand" onClick={() => go({ name: 'today' })}>
+        <img src="/favicon.svg" alt="" width="44" height="32" />
+        Nudgeling
+      </button>
+      {tab && <Nav active={tab} />}
       <aside className="demo" aria-label="Demo buttons">
         <button type="button" onClick={() => skipDays(1)}>
           Next morning
