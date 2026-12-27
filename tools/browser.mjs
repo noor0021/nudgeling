@@ -15,5 +15,6 @@ export async function launch(args = []) {
     .map((d) => join(cache, d, 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'))
     .find(existsSync)
   const executablePath = process.env.CHROME ?? (existsSync(chromium.executablePath()) ? undefined : cached)
-  return chromium.launch({ executablePath, args })
+  // The full browser, not Playwright's small headless one, which refuses every notification.
+  return chromium.launch({ ...(executablePath ? { executablePath } : { channel: 'chromium' }), args })
 }
