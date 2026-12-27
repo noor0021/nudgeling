@@ -39,11 +39,22 @@ export function Page({
   )
 }
 
+/** A quiet text button across from the title. */
+export type HeaderAction = { label: string; onClick: () => void; pressed?: boolean }
+
 /** Title and subtitle. `base` is the title's baseline in the PDF. */
-export function Header({ base, title, sub }: { base: number; title: string; sub?: string }) {
+export function Header({ base, title, sub, action }: { base: number; title: string; sub?: string; action?: HeaderAction }) {
   return (
-    <header className="header" style={{ '--top': `${base - 28}px` } as CSSProperties}>
-      <h1 className="title">{title}</h1>
+    <header className={action ? 'header has-action' : 'header'} style={{ '--top': `${base - 28}px` } as CSSProperties}>
+      {/* Focus moves here on every new screen, so a screen reader starts at the top. See App. */}
+      <h1 className="title" tabIndex={-1}>
+        {title}
+      </h1>
+      {action && (
+        <button type="button" className="link header-action" aria-pressed={action.pressed} onClick={action.onClick}>
+          {action.label}
+        </button>
+      )}
       {sub && <p className="subtitle">{sub}</p>}
     </header>
   )

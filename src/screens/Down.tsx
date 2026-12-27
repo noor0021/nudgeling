@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { setSpotify } from '../actions'
 import { play, stop, type TrackId } from '../audio'
 import { Header, Page } from '../components/Page'
+import { radioKeys, radioProps } from '../components/radio'
 import { Hill, Prop, Puppy, Stage } from '../components/Scene'
+import { spotifyPlayer } from '../spotify'
+import { useStore } from '../store'
 
 const TRACKS: { id: TrackId; name: string; mood: string }[] = [
   { id: 'soft', name: 'Soft morning', mood: 'Calm' },
@@ -18,10 +22,85 @@ function Note() {
   )
 }
 
+/**
+ * Spotify without an account here: paste a shared link, and Spotify's own player opens in
+ * the page. Nothing is loaded from Spotify until you ask for it on this visit.
+ */
+function Spotify({ onOpen }: { onOpen: () => void }) {
+  const { spotify } = useStore()
+  const [view, setView] = useState<'closed' | 'asking' | 'open'>('closed')
+  const [link, setLink] = useState('')
+  const [wrong, setWrong] = useState(false)
+  const player = spotifyPlayer(spotify)
+
+  function open() {
+    setView('open')
+    onOpen()
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!spotifyPlayer(link)) {
+      setWrong(true)
+      document.getElementById('spotify-link')?.focus()
+      return
+    }
+    setSpotify(link.trim())
+    setLink('')
+    setWrong(false)
+    open()
+  }
+
+  if (view === 'open' && player)
+    return (
+      <div className="spotify">
+        <iframe title="Spotify" src={player} height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
+        <button type="button" className="link link-centre" onClick={() => setView('asking')}>
+          Use another link
+        </button>
+      </div>
+    )
+  if (view === 'asking')
+    return (
+      <form className="card spotify-form" onSubmit={submit}>
+        <label className="label" htmlFor="spotify-link">
+          Paste a Spotify link
+        </label>
+        <input
+          id="spotify-link"
+          className="input"
+          value={link}
+          autoFocus
+          autoComplete="off"
+          inputMode="url"
+          placeholder="open.spotify.com/playlist/…"
+          aria-describedby="spotify-help"
+          onChange={(e) => setLink(e.target.value)}
+        />
+        <p id="spotify-help" className="small" role="status">
+          {!wrong
+            ? 'In Spotify: Share, then Copy link.'
+            : /spotify\.link/.test(link)
+              ? 'That is a short link. Open it once, then copy the long one from the browser.'
+              : 'That one did not open. In Spotify: Share, then Copy link.'}
+        </p>
+        <button type="submit" className="btn btn-48 btn-primary">
+          Open it
+        </button>
+        <button type="button" className="link link-centre" onClick={() => setView(player ? 'open' : 'closed')}>
+          Never mind
+        </button>
+      </form>
+    )
+  return (
+    <button type="button" className="btn btn-outline" onClick={() => (player ? open() : setView('asking'))}>
+      {player ? 'Open my Spotify' : 'Connect Spotify'}
+    </button>
+  )
+}
+
 export function Down() {
   const [track, setTrack] = useState(TRACKS[0])
   const [playing, setPlaying] = useState(false)
-  const [spotify, setSpotify] = useState(false)
 
   useEffect(() => stop, [])
 
@@ -56,13 +135,12 @@ export function Down() {
           {playing ? 'Pause' : 'Play'} {track.name}
         </button>
         <h2 className="playlist-label">App playlist</h2>
-        <div className="tracks" role="radiogroup" aria-label="App playlist">
+        <div className="tracks" role="radiogroup" aria-label="App playlist" onKeyDown={radioKeys}>
           {TRACKS.map((t) => (
             <button
               key={t.id}
               type="button"
-              role="radio"
-              aria-checked={t.id === track.id}
+              {...radioProps(t.id === track.id)}
               className={t.id === track.id ? 'track is-on' : 'track'}
               onClick={() => choose(t)}
             >
@@ -71,17 +149,18 @@ export function Down() {
             </button>
           ))}
         </div>
-        <button type="button" className="btn btn-outline" onClick={() => setSpotify(true)}>
-          Connect Spotify
-        </button>
-        <p className="below" role="status">
-          {spotify && (
-            <>
-              Spotify is not in this prototype.
-              <br />
-            </>
-          )}
-          Still heavy? Tell someone you trust.
+        <Spotify
+          onOpen={() => {
+            stop()
+            setPlaying(false)
+          }}
+        />
+        <p className="below">
+          Still heavy? Tell someone you trust, or{' '}
+          <a href="https://findahelpline.com" target="_blank" rel="noreferrer">
+            find a free helpline
+          </a>
+          .
         </p>
       </div>
     </Page>

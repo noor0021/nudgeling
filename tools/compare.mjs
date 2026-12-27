@@ -9,11 +9,13 @@ mkdirSync(out, { recursive: true })
 const PAGES = ['energy', 'today', 'just2', 'bones', 'safe', 'tools', 'down', 'focus', 'dump', 'habits', 'buddy', 'pick', 'welcome']
 
 const browser = await launch()
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
-const page = await ctx.newPage()
-const tool = await ctx.newPage()
 const text = {}
-for (const [i, name] of PAGES.entries()) {
+const lines = []
+async function compare([i, name]) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  const tool = await ctx.newPage()
+  await page.addInitScript(() => sessionStorage.setItem('nudgeling.sample', 'said'))
   await page.goto(URL)
   await page.evaluate((name) => {
     localStorage.clear()
@@ -23,7 +25,7 @@ for (const [i, name] of PAGES.entries()) {
   if (name !== 'energy') {
     await page.getByRole('button', { name: /^Low/ }).click()
     await page.evaluate((name) => {
-      const k = 'nudgeling.v2'
+      const k = 'nudgeling.demo'
       const s = JSON.parse(localStorage.getItem(k))
       s.route = name === 'just2' ? { name, id: 't1' } : { name }
       localStorage.setItem(k, JSON.stringify(s))
@@ -76,7 +78,11 @@ for (const [i, name] of PAGES.entries()) {
     [b64(join(refs, `p${i + 1}.png`)), b64(shot)],
   )
   writeFileSync(join(out, `cmp${i + 1}.png`), Buffer.from(res.img.split(',')[1], 'base64'))
-  console.log(String(i + 1).padStart(2), name.padEnd(8), `${res.pct.toFixed(2)}% of pixels differ`)
+  lines[i] = `${String(i + 1).padStart(2)} ${name.padEnd(8)} ${res.pct.toFixed(2)}% of pixels differ`
+  await ctx.close()
 }
+const queue = [...PAGES.entries()]
+await Promise.all(Array.from({ length: 4 }, async () => { for (let job; (job = queue.shift()); ) await compare(job) }))
+console.log(lines.join('\n'))
 writeFileSync(join(out, 'text.json'), JSON.stringify(text))
 await browser.close()

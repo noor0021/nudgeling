@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { createContext, useContext, type CSSProperties } from 'react'
 
 export type Pose = 'sit' | 'laptop' | 'run'
 
@@ -12,6 +12,112 @@ export const BOX: Record<Pose, { x: number; y: number; w: number; h: number }> =
   sit: { x: 145, y: 342, w: 115, h: 130 },
   laptop: { x: 90, y: 342, w: 210, h: 200 },
   run: { x: 145, y: 342, w: 115, h: 130 }, // the head stays put; the body reaches past the right edge
+}
+
+/**
+ * What the app tells every Biscuit: what he is wearing, and what happens when he is petted.
+ * A context and not the store, because the landing page draws him too.
+ */
+export const PuppyLife = createContext<{ wearing: string | null; onPet?: () => void }>({ wearing: null })
+
+/** One little flower, for behind the ear and for the crown. */
+function Flower({ x, y, r = 4, fill = '#FFFDF8' }: { x: number; y: number; r?: number; fill?: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <circle key={a} cx="0" cy={-r} r={r * 0.82} fill={fill} transform={`rotate(${a})`} />
+      ))}
+      <circle r={r * 0.75} fill="#F8E3A1" />
+    </g>
+  )
+}
+
+/** On the head, so it moves with it. Eyes are at y 370. Not in the PDF: drawn with its colors. */
+function Hat({ id }: { id: string }) {
+  switch (id) {
+    case 'flower':
+      return <Flower x={169} y={353} r={5.4} />
+    case 'glasses':
+      return (
+        <g fill="none" stroke="#3D405B" strokeWidth="2.2" strokeLinecap="round">
+          <circle cx="181.5" cy="369.4" r="8.6" />
+          <circle cx="208.5" cy="369.4" r="8.6" />
+          <path d="M190.1 368Q195 364.5 199.9 368M172.9 368.4L166 366M217.1 368.4L224 366" />
+        </g>
+      )
+    case 'beanie':
+      return (
+        <>
+          <path d="M166 359C166 327 224 327 224 359Z" fill="#8FA8C8" />
+          <rect x="162" y="352" width="66" height="12" rx="6" fill="#DDEAF3" />
+          <circle cx="195" cy="334" r="7" fill="#FFFDF8" />
+        </>
+      )
+    case 'crown':
+      return (
+        <>
+          <path d="M166 360C172 340 218 340 224 360" fill="none" stroke="#6E9479" strokeWidth="4" strokeLinecap="round" />
+          <Flower x={168} y={356} r={4} />
+          <Flower x={180} y={347.5} r={4.4} fill="#F0A3A0" />
+          <Flower x={195} y={344.5} r={5} />
+          <Flower x={210} y={347.5} r={4.4} fill="#9C8FC4" />
+          <Flower x={222} y={356} r={4} />
+        </>
+      )
+    case 'cap':
+      return (
+        <>
+          <path d="M174 346V357Q195 367 216 357V346Z" fill="#565A7A" />
+          <path d="M195 328L236 342L195 356L154 342Z" fill="#3D405B" strokeLinejoin="round" stroke="#3D405B" strokeWidth="2" />
+          <path d="M195 342L225 348V361" fill="none" stroke="#F8E3A1" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="225" cy="364" rx="3" ry="4.6" fill="#F8E3A1" />
+        </>
+      )
+    case 'gold':
+      return (
+        <>
+          <path
+            d="M174 356L170 334L184 344L195 329L206 344L220 334L216 356Q195 350 174 356Z"
+            fill="#F8E3A1"
+            stroke="#CDB99A"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <circle cx="195" cy="345" r="2.6" fill="#F0A3A0" />
+        </>
+      )
+  }
+  return null
+}
+
+/** At the collar. Everything but the bandana leaves the collar in place. */
+function Neck({ id }: { id: string | null }) {
+  if (id === 'bandana')
+    return (
+      <g>
+        <path d="M170 399C187 409 203 409 220 399L216 410C210 424 202 432 195 436C188 432 180 424 174 410Z" fill="#9C8FC4" />
+        <g fill="#FFFDF8">
+          <circle cx="185" cy="412" r="1.8" />
+          <circle cx="195" cy="416" r="1.8" />
+          <circle cx="205" cy="412" r="1.8" />
+          <circle cx="190" cy="423" r="1.8" />
+          <circle cx="200" cy="423" r="1.8" />
+        </g>
+      </g>
+    )
+  return (
+    <>
+      <path d="M173 402C187.7 410 202.3 410 217 402" fill="none" stroke="#8FA8C8" strokeWidth="7" strokeLinecap="round" />
+      {id === 'bowtie' ? (
+        <g fill="#F0A3A0">
+          <path d="M195 411L179 402.5C175.5 408 175.5 416 179 421.5ZM195 411L211 402.5C214.5 408 214.5 416 211 421.5Z" strokeLinejoin="round" stroke="#F0A3A0" strokeWidth="2" />
+          <circle cx="195" cy="412" r="4.6" fill="#DB8886" />
+        </g>
+      ) : (
+        <circle cx="195" cy="412" r="5" fill="#F8E3A1" />
+      )}
+    </>
+  )
 }
 
 /** Everything above the collar. `lively` adds the open mouth and the long tongue, shown by landing.css. */
@@ -68,10 +174,16 @@ function Running() {
   )
 }
 
-type Props = { pose?: Pose; lively?: boolean; scale?: number; className?: string; style?: CSSProperties }
+type Props = {
+  pose?: Pose; lively?: boolean; scale?: number; className?: string; style?: CSSProperties
+  /** a thing from GIFTS. Left out: whatever he is wearing in the app. */
+  wearing?: string | null
+}
 
-export function Biscuit({ pose = 'sit', lively, scale = 1, className = '', style }: Props) {
+export function Biscuit({ pose = 'sit', lively, scale = 1, className = '', style, wearing }: Props) {
   const b = BOX[pose]
+  const life = useContext(PuppyLife)
+  const on = wearing === undefined ? life.wearing : wearing
   return (
     <svg
       className={`biscuit ${className}`}
@@ -86,6 +198,7 @@ export function Biscuit({ pose = 'sit', lively, scale = 1, className = '', style
         <Running />
       ) : (
         <>
+          {on === 'cape' && <path d="M178 402C160 424 151 444 149 459C168 465 222 465 241 459C239 444 230 424 212 402Z" fill="#9C8FC4" />}
           <path
             className="biscuit-tail"
             d="M221 444C247 440 251 418 245 408"
@@ -100,15 +213,9 @@ export function Biscuit({ pose = 'sit', lively, scale = 1, className = '', style
       )}
       <g className="biscuit-head">
         <Head lively={lively} />
+        {on && <Hat id={on} />}
       </g>
-      <path
-        d="M173 402C187.7 410 202.3 410 217 402"
-        fill="none"
-        stroke="#8FA8C8"
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
-      <circle cx="195" cy="412" r="5" fill="#F8E3A1" />
+      <Neck id={on} />
       {pose !== 'run' && (
         <g fill="#D9A97A">
           <ellipse cx="179" cy="462" rx="13" ry="8" />

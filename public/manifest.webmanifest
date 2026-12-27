@@ -1,0 +1,19 @@
+{
+  "id": "nudgeling",
+  "name": "Nudgeling",
+  "short_name": "Nudgeling",
+  "description": "A gentle day planner with a puppy called Biscuit, for students who struggle to start.",
+  "start_url": "app/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EAF4F8",
+  "theme_color": "#EAF4F8",
+  "lang": "en",
+  "categories": ["productivity", "education", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Today", "url": "app/" }]
+}

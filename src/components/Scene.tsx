@@ -1,5 +1,5 @@
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
-import { Biscuit, BOX, type Pose } from './Biscuit'
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Biscuit, BOX, PuppyLife, type Pose } from './Biscuit'
 
 /**
  * Scenery is placed with the y values of the 390x844 PDF pages.
@@ -60,16 +60,50 @@ export function Hill({ y, color = 'var(--hill-light)' }: { y: number; color?: st
   )
 }
 
+/** Tap Biscuit: a heart floats up and his tail goes faster. It gives nothing, it is just nice. */
+function Petting({ onPet, onChange }: { onPet: () => void; onChange: (on: boolean) => void }) {
+  const [pets, setPets] = useState(0)
+  useEffect(() => {
+    if (!pets) return
+    onChange(true)
+    const t = setTimeout(() => {
+      setPets(0)
+      onChange(false)
+    }, 1400)
+    return () => clearTimeout(t)
+  }, [pets])
+  return (
+    <>
+      <button
+        type="button"
+        className="pet"
+        aria-label="Pet Biscuit"
+        onClick={() => {
+          setPets((n) => n + 1)
+          onPet()
+        }}
+      />
+      {pets > 0 && (
+        <svg key={pets} className={`heart heart-${pets % 3}`} viewBox="0 0 24 22" width="24" height="22" aria-hidden="true">
+          <path d="M12 21C5 15.500 1 11.500 1 7A5.800 5.800 0 0 1 12 4.200A5.800 5.800 0 0 1 23 7C23 11.500 19 15.500 12 21Z" fill="#F0A3A0" />
+        </svg>
+      )}
+    </>
+  )
+}
+
 /** Biscuit standing at `y` (bottom of the paws, or of the desk legs), centred on `x`. */
 export function Puppy({
   x = 195, y, scale, pose = 'sit', className, children,
 }: { x?: number; y: number; scale: number; pose?: Pose; className?: string; children?: ReactNode }) {
   const top = useTop()
+  const { onPet } = useContext(PuppyLife)
+  const [happy, setHappy] = useState(false)
   const b = BOX[pose]
   const pad = pose === 'sit' ? 2 * scale : 0
   return (
     <div
-      className={`puppy ${className ?? ''}`}
+      className={`puppy ${className ?? ''} ${happy ? 'is-happy' : ''}`}
       style={{
         left: fromCentre(x + (b.x - 195) * scale),
         top: top(y),
@@ -80,6 +114,7 @@ export function Puppy({
     >
       <Biscuit scale={scale} pose={pose} />
       {children}
+      {onPet && <Petting onPet={onPet} onChange={setHappy} />}
     </div>
   )
 }

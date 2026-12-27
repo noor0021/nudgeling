@@ -1,17 +1,20 @@
 import { Header, Page } from '../components/Page'
 import { Hill, Puppy, Stage } from '../components/Scene'
+import { useRain } from '../components/useRain'
+import { useStore } from '../store'
 import { MIN, clearTimer, pauseTimer, startTimer, useTimer } from '../timer'
 
-const LENGTH = 25 * MIN
-
 export function Buddy() {
+  const LENGTH = useStore().settings.focusLength * MIN
   const t = useTimer('buddy', LENGTH)
+  const rain = useRain()
   return (
     <Page name="buddy" bg="cream">
       <Header
         base={80}
         title="Study buddy"
-        sub={t.finished ? '25 minutes, side by side. Good work.' : 'You work, Biscuit works beside you.'}
+        sub={t.finished ? `${t.minutes} minutes, side by side. Good work.` : 'You work, Biscuit works beside you.'}
+        action={rain}
       />
       <div className="buddy-clock" role="timer">
         {t.text}

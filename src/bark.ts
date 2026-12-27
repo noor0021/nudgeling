@@ -34,9 +34,9 @@ function yap(ctx: AudioContext, to: AudioNode, at: number, pitch: number) {
 const LOUD = Float32Array.from({ length: 1025 }, (_, i) => 0.9 * Math.tanh(4 * (i / 512 - 1)))
 
 /** Two barks, in time with the 0.32s bark in landing.css. The short wait lets sleeping speakers wake up. */
-export function playBark(ctx: AudioContext) {
+export function playBark(ctx: AudioContext, volume = 1) {
   const loud = new WaveShaperNode(ctx, { curve: LOUD })
-  loud.connect(ctx.destination)
+  loud.connect(new GainNode(ctx, { gain: volume })).connect(ctx.destination)
   yap(ctx, loud, ctx.currentTime + 0.06, 1)
   yap(ctx, loud, ctx.currentTime + 0.38, 1.12)
 }

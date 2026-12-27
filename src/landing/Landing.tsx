@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties, type MouseEvent } from 'react'
 import { Biscuit } from '../components/Biscuit'
 import { HILL, Sun } from '../components/Scene'
 import { useArrival } from './arrival'
@@ -21,8 +21,21 @@ function Hill({ className }: { className: 'far' | 'near' }) {
  * One screen: the name grows out of the grass, then Biscuit runs in, nudges it, barks and
  * sits down beside it. It must never import the store: loading it counts as a visit to the app.
  */
-export function Landing() {
-  const { stage, barking, bark, leave } = useArrival()
+export function Landing({ onStart }: { onStart: () => void }) {
+  const { stage, barking, bark, sound } = useArrival()
+  const go = useRef<HTMLAnchorElement>(null)
+  const called = useRef(false)
+  // "Call Biscuit" is gone: the keyboard goes on from Start.
+  useEffect(() => {
+    if (stage === 'here' && called.current && document.activeElement === document.body) go.current?.focus()
+  }, [stage])
+
+  function open(e: MouseEvent) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    onStart()
+  }
+
   return (
     <main className={`landing is-${stage} ${barking ? 'is-barking' : ''}`}>
       <Sun x={0} y={0} />
@@ -42,14 +55,21 @@ export function Landing() {
             <Biscuit lively className="as-sit" />
             <Biscuit lively pose="run" className="as-run" />
           </span>
-          <span className="woof" aria-hidden="true">
+          <span className="woof" aria-hidden="true" onAnimationStart={sound}>
             Woof!
           </span>
         </button>
       </div>
-      <a className="btn btn-primary start" href="/app/" onClick={leave}>
-        Start
-      </a>
+      {stage === 'calling' ? (
+        // The click itself is heard in useArrival, like a click anywhere else.
+        <button type="button" className="btn btn-primary start" onClick={() => (called.current = true)}>
+          Call Biscuit
+        </button>
+      ) : (
+        <a ref={go} className="btn btn-primary start" href={`${import.meta.env.BASE_URL}app/`} onClick={open}>
+          Start
+        </a>
+      )}
     </main>
   )
 }

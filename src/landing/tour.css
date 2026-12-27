@@ -1,0 +1,180 @@
+/* The tour uses the app's own screens (styles.css). Here is only what they do not have. */
+.tour-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.tour-top > :last-child {
+  justify-self: end;
+}
+.tour-top > button:first-child {
+  justify-self: start;
+}
+.dots {
+  display: flex;
+  gap: 8px;
+}
+.dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--green-line);
+  opacity: 0.45;
+}
+.dots .is-here {
+  width: 24px;
+  background: var(--green);
+  opacity: 1;
+}
+.tour-go {
+  margin-bottom: max(40px, env(safe-area-inset-bottom));
+}
+.tour-hm {
+  margin-top: 6px;
+}
+.page-tour .levels {
+  margin-top: 28px;
+  padding-bottom: 0;
+}
+.page-tour .level {
+  border: 2px solid transparent;
+  padding-inline: 18px;
+}
+.page-tour .level[aria-checked='true'] {
+  border-color: var(--green);
+}
+.fits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  justify-items: center;
+  margin: 20px var(--g20) 0;
+  text-align: center;
+  font-weight: 700;
+}
+.fits-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+.fits-row .bone {
+  flex: 0 1 34px;
+  min-width: 0;
+}
+.places {
+  display: grid;
+  gap: 8px;
+  margin: 28px var(--g20) 0;
+}
+.places li {
+  padding: 10px 18px;
+  border-radius: 18px;
+}
+.places span {
+  display: block;
+}
+
+/* Short phones: the words and the button come first, Biscuit waits on the next step. */
+@media (max-width: 599px) and (max-height: 700px) {
+  .tour-go {
+    margin-bottom: 16px;
+  }
+  .page-tour.is-full .puppy {
+    display: none;
+  }
+  .page-tour .level {
+    height: 52px;
+  }
+  .page-tour .levels {
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .page-tour .fits {
+    margin-top: 14px;
+  }
+  .page-tour.is-full .stage {
+    flex-basis: 24px !important; /* over the inline size of Stage */
+  }
+}
+
+/* Low windows on a laptop: a little tighter, so the button needs no scroll. */
+@media (min-width: 900px) and (min-height: 521px) and (max-height: 760px) {
+  .page-tour .page-inner {
+    padding-block: 0 24px;
+  }
+  .page-tour :is(.levels, .tiny-card, .places, .step),
+  .page-tour .stage + .tour-go {
+    margin-top: 20px;
+  }
+  .page-tour .level {
+    height: 48px;
+  }
+  .page-tour .fits {
+    margin-top: 14px;
+  }
+  .page-tour .tiny-card {
+    padding: 14px 18px;
+  }
+  .page-tour .tiny-steps {
+    gap: 6px;
+  }
+  .page-tour .tiny-steps li {
+    min-height: 38px;
+    padding-block: 6px;
+  }
+  .page-tour .places li {
+    padding-block: 5px;
+  }
+}
+
+/* Phones on their side: the button has its own place under Biscuit, so it is always in view. */
+@media (min-width: 600px) and (max-height: 520px) {
+  .page-tour {
+    --ground: 96px;
+  }
+  .page-tour .page-inner > .tour-go.is-sticky {
+    position: fixed;
+    right: var(--pad);
+    bottom: 16px;
+    width: calc(48vw - 2 * var(--pad));
+    margin: 0;
+  }
+  .page-tour :is(.levels, .places, .fits) {
+    margin-top: 16px;
+  }
+  .page-tour .levels {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .page-tour .level {
+    flex-direction: column;
+    justify-content: center;
+    height: 76px;
+    padding: 0 4px;
+    line-height: 18px;
+  }
+  .page-tour .level .small {
+    padding: 0;
+    line-height: 17px;
+  }
+  .page-tour .places {
+    grid-template-columns: 1fr 1fr;
+  }
+  .page-tour .tiny-card {
+    padding: 12px 16px;
+  }
+  .page-tour .tiny-steps {
+    gap: 6px;
+  }
+  .page-tour .tiny-steps li {
+    min-height: 36px;
+    padding-block: 5px;
+  }
+}
+@media (forced-colors: active) {
+  .page-tour .level,
+  .dots span {
+    forced-color-adjust: none;
+  }
+}

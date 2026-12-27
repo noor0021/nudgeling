@@ -51,6 +51,7 @@ body {
 .page {
   overflow: hidden auto;
   overscroll-behavior: contain;
+  scroll-padding-bottom: 104px; /* tabbing never stops behind the nav */
   scrollbar-width: none;
 }
 .page::-webkit-scrollbar {
@@ -127,9 +128,78 @@ body {
   overflow: visible;
 }
 
+/* See useSettle.ts. */
+.is-settling .screen,
+.is-settling .pet {
+  pointer-events: none;
+}
+
+/* Biscuit can be petted: the only part of the scenery that takes a tap. */
+.pet {
+  position: absolute;
+  inset: 0;
+  border-radius: 40%;
+  pointer-events: auto;
+}
+.heart {
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  margin-left: -12px;
+  animation: heart 1.4s ease-out both;
+}
+.heart-1 {
+  margin-left: -32px;
+}
+.heart-2 {
+  margin-left: 8px;
+}
+@keyframes heart {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(1);
+  }
+}
+.is-happy .biscuit-tail {
+  animation-duration: 0.22s;
+}
+
 /* ---------- type ---------- */
 .header {
+  position: relative;
   padding: var(--top) var(--g24) 0;
+}
+.title:focus {
+  outline: none;
+}
+.header-action {
+  position: absolute;
+  top: calc(var(--top) - 4px);
+  right: var(--g24);
+  height: 44px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
 .title {
   font: 600 30px/36px var(--head);
@@ -155,9 +225,12 @@ body {
   font-size: 14px;
 }
 .row-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 700;
 }
 .note {
+  overflow-wrap: anywhere;
   padding: 0 var(--g24);
   text-align: center;
   font-size: 15px;
@@ -195,10 +268,14 @@ body {
 }
 .link-centre {
   align-self: center;
+  justify-self: center;
   margin: 0;
   padding: 12px 16px;
 }
 .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
   height: 44px;
   padding: 2px 14px 0;
@@ -206,6 +283,29 @@ body {
   background: var(--hill-light);
   font-size: 14px;
   font-weight: 700;
+  text-decoration: none;
+}
+.chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.chip-go {
+  background: var(--green);
+  color: var(--paper);
+}
+a.btn {
+  text-decoration: none;
+}
+/* Small buttons that stand on the grass, between Biscuit and the nav. */
+.grass {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 12px 86px;
+}
+.grass .chip {
+  background: var(--paper);
 }
 .pair {
   display: grid;
@@ -268,6 +368,132 @@ body {
   background: var(--hill-light);
 }
 
+/* ---------- toast ---------- */
+.toast-place {
+  position: absolute;
+  z-index: 7;
+  left: 16px;
+  right: 16px;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 70px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.screen:not(:has(~ .nav)) ~ .toast-place {
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 440px;
+  padding: 6px 12px 6px 20px;
+  border-radius: 28px;
+  background: var(--text);
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 20px;
+  pointer-events: auto;
+  animation: rise 0.25s ease-out;
+}
+.toast :focus-visible {
+  outline-color: var(--tile-yellow);
+}
+.toast .link {
+  flex: none;
+  min-height: 44px;
+  margin: 0;
+  color: var(--tile-yellow);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* While it shows, the page gets room under it, so it never hides a button for good. */
+.app:has(.toast) .page-inner {
+  padding-bottom: 76px;
+}
+@media (max-width: 899px) and (min-height: 521px) {
+  .app:has(.toast) .page-inner > .actions.is-sticky {
+    bottom: 84px;
+  }
+}
+@media (max-width: 599px), (min-width: 600px) and (max-width: 899px) and (min-height: 521px) {
+  .screen:has(.grass) ~ .toast-place {
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 124px);
+  }
+  .app:has(.toast) .page-inner:has(.grass) {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- something broke ---------- */
+.oops {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--bg-sky);
+  text-align: center;
+}
+.oops .btn {
+  max-width: 340px;
+  margin-top: 12px;
+}
+
+/* ---------- first run ---------- */
+.hello-bottom {
+  padding-bottom: 40px;
+}
+.hello-form {
+  display: grid;
+  gap: 12px;
+  padding: 36px var(--g24) 12px;
+}
+.tiny-card {
+  margin: 28px var(--g20) 16px;
+  padding: 20px;
+}
+.tiny-card h2 {
+  font: 600 22px/28px var(--head);
+  overflow-wrap: anywhere;
+}
+.tiny-steps {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  counter-reset: step;
+}
+.tiny-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: var(--bg-meadow);
+  counter-increment: step;
+}
+.tiny-steps li::before {
+  content: counter(step);
+  font: 600 18px/24px var(--head);
+}
+.tiny-steps .is-first {
+  background: var(--tile-yellow);
+  font-weight: 700;
+}
+.hello-actions {
+  display: grid;
+  gap: 12px;
+}
+
 /* ---------- 1 energy ---------- */
 .levels {
   display: grid;
@@ -294,6 +520,7 @@ body {
 /* ---------- 2 today ---------- */
 .tasks {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin: 35px var(--g20) 0;
 }
@@ -341,7 +568,7 @@ body {
 .task-text {
   flex: 1;
   min-width: 0;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .task-title,
 .task-note {
@@ -358,6 +585,13 @@ body {
 }
 .task-open .bone {
   flex: none;
+}
+.task.is-resting {
+  align-items: center;
+  padding-right: 12px;
+}
+.is-resting .task-open {
+  padding-left: 20px;
 }
 .empty {
   padding: 24px 20px;
@@ -412,8 +646,28 @@ body {
 .step-sub {
   margin-top: 11px;
 }
+.step-count span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step-count span + span::before {
+  content: '· ';
+}
+.step-count span + span {
+  flex: none;
+  font-weight: 700;
+}
 .step-small {
   font-weight: 700;
+}
+.step-count {
+  display: flex;
+  justify-content: center;
+  gap: 0 8px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  line-height: 20px;
 }
 .step-clock {
   font: 600 66px/72px var(--head);
@@ -425,6 +679,15 @@ body {
   display: grid;
   gap: 12px;
   margin: 0 var(--g24) 12px;
+}
+/* one row, so the running clock and Biscuit keep their place */
+.actions.is-pair {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.actions.is-pair .btn {
+  padding-inline: 6px;
+  font-size: 16px;
 }
 @container app (min-height: 500px) {
   .page-inner > .actions.is-sticky {
@@ -446,8 +709,57 @@ body {
 .form .label {
   margin-bottom: 7px;
 }
-.form .input + .label {
+.form :is(.input, .choices, .step-tools) + .label {
   margin-top: 18px;
+}
+.input + .steps {
+  margin-top: 18px;
+}
+.step-input + .step-input {
+  margin-top: 8px;
+}
+.step-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 10px;
+}
+.link-start {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.steps + .label,
+.steps + .link + .label {
+  margin-top: 22px;
+}
+.hint {
+  margin-top: 8px;
+}
+input[type='date'] {
+  min-width: 0;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 8px;
+}
+.choice {
+  min-height: 44px;
+  padding: 2px 2px 0;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+}
+.setting .choice {
+  background: var(--bg-meadow);
+}
+.choice[aria-checked='true'] {
+  border-color: var(--green);
+  background: var(--hill-light);
 }
 .form-save {
   margin: 24px 0 8px;
@@ -504,6 +816,182 @@ body {
 }
 .collection + .note {
   margin-top: 12px;
+}
+
+/* ---------- dressing up ---------- */
+.gifts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0 var(--g20);
+}
+.gift {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 4px 10px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--paper);
+  font-size: 15px;
+  line-height: 20px;
+}
+.gift .small {
+  font-size: 13px;
+}
+.gift.is-on {
+  border-color: var(--green);
+}
+.gift:disabled {
+  cursor: default;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+.gift:disabled .gift-dog {
+  filter: grayscale(0.5);
+  opacity: 0.45;
+}
+.gift-dog {
+  height: 62px;
+  padding-left: 4px;
+  overflow: visible;
+}
+.gift-dog .biscuit * {
+  animation: none;
+}
+.gifts-note {
+  margin-top: 12px;
+}
+
+/* ---------- looking back ---------- */
+.week {
+  margin: 37px var(--g20) 0;
+  padding: 18px 12px 16px;
+}
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.week-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 132px;
+}
+.week-days .small {
+  font-size: 13px;
+}
+.week-bones {
+  display: grid;
+  gap: 2px;
+}
+.week-also {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 15px;
+}
+.days {
+  display: grid;
+  gap: 10px;
+  margin: 12px var(--g20) 0;
+}
+.day {
+  padding: 14px 18px;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.day h2 {
+  font-size: 16px;
+}
+.day p {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* ---------- breathing ---------- */
+.breath-word {
+  margin-top: 26px;
+  text-align: center;
+  font: 600 26px/34px var(--head);
+}
+.breath svg {
+  transform: scale(0.62);
+  transition: transform 1s ease-in-out;
+}
+.is-in .breath svg {
+  transform: scale(1);
+  transition: transform 4s ease-in-out;
+}
+.is-out .breath svg {
+  transition: transform 6s ease-in-out;
+}
+
+/* ---------- settings ---------- */
+.settings {
+  display: grid;
+  gap: 12px;
+  margin: 33px var(--g20) 0;
+}
+.setting {
+  padding: 14px 18px;
+  border-radius: 20px;
+}
+.setting h2 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.setting p + * {
+  margin-top: 12px;
+}
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.setting .sure {
+  margin-top: 14px;
+  text-align: center;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  text-align: left;
+}
+.switch .row-name,
+.switch .small {
+  display: block;
+}
+.switch-track {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--green-line);
+  border-radius: 16px;
+}
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--green-line);
+  transition: translate 0.18s;
+}
+.switch[aria-checked='true'] .switch-track {
+  background: var(--green);
+  border-color: var(--green);
+}
+.switch[aria-checked='true'] .switch-track::after {
+  translate: 20px 0;
+  background: var(--paper);
 }
 
 /* ---------- 5 safe corner ---------- */
@@ -574,6 +1062,25 @@ body {
 }
 .track.is-on {
   border-color: var(--green);
+}
+.below a {
+  padding: 12px 0;
+  font-weight: 700;
+}
+.spotify {
+  display: grid;
+}
+.spotify iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 16px;
+}
+.spotify-form {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 20px;
 }
 .below {
   margin: 12px 0 96px;
@@ -648,6 +1155,7 @@ body {
 /* ---------- 10 tiny habits ---------- */
 .habits {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin: 37px var(--g20) 0;
 }
@@ -657,16 +1165,42 @@ body {
   justify-content: space-between;
   gap: 12px;
   min-height: 68px;
-  padding: 0 20px;
+  padding: 8px 20px;
   border-radius: 20px;
   background: var(--paper);
   text-align: left;
+}
+.habit .small {
+  flex: none;
 }
 .habit.is-done {
   background: var(--hill-light);
 }
 .habits-note {
   margin-top: 14px;
+}
+.edit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.edit-row .input {
+  flex: 1;
+  min-width: 0;
+}
+.setting .edit-row {
+  flex-wrap: wrap;
+}
+.setting .edit-row .input {
+  min-width: 128px;
+}
+.habits .chip:not(.chip-go) {
+  background: var(--paper);
+}
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* ---------- 12 pick for me ---------- */
@@ -686,6 +1220,7 @@ body {
   overflow-wrap: break-word;
 }
 .pick-card p {
+  overflow-wrap: anywhere;
   margin-top: 8px;
   font-size: 15px;
   line-height: 21px;
@@ -834,6 +1369,18 @@ body {
   }
   .welcome-actions {
     padding-bottom: 104px;
+  }
+}
+
+/* The smallest phones: the clock, Biscuit and the buttons still fit together. */
+@container app (max-height: 600px) {
+  .step {
+    margin-top: 12px;
+    padding-block: 8px;
+  }
+  .step-clock {
+    font-size: 52px;
+    line-height: 56px;
   }
 }
 
@@ -990,6 +1537,9 @@ body {
     padding: 0;
   }
   .tasks,
+  .week,
+  .settings,
+  .tiny-card,
   .step,
   .collection,
   .safe-card,
@@ -1004,8 +1554,33 @@ body {
     margin-top: 6px;
   }
   .stack-bottom,
+  .hello-bottom,
+  .grass,
   .welcome-actions {
     padding-bottom: 0;
+  }
+  .stage + .grass {
+    margin-top: 12px;
+  }
+  .hello-form {
+    padding: 28px 0 0;
+  }
+  .header-action {
+    top: 2px;
+    right: 0;
+  }
+  .stage + .gifts {
+    margin-top: 28px;
+  }
+  .step-tools .chip {
+    background: var(--paper);
+  }
+  .toast-place {
+    inset: auto auto 18px var(--pad);
+    max-width: var(--col);
+  }
+  .screen:not(:has(~ .nav)) ~ .toast-place {
+    bottom: 18px;
   }
   .below {
     margin-bottom: 0;
@@ -1051,7 +1626,13 @@ body {
     --col: clamp(540px, 56vw, 720px);
   }
   .slots {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .slot .bone {
+    max-width: 100%;
+  }
+  .page {
+    scroll-padding-bottom: 0;
   }
   .safe-note {
     height: clamp(160px, 34vh, 340px);
@@ -1080,6 +1661,18 @@ body {
   }
 }
 
+/* a finger needs no hover, a mouse likes a small answer */
+@media (hover: hover) {
+  .btn-primary:hover,
+  .chip-go:hover {
+    background: #45634f;
+  }
+  .link:hover,
+  .chip:not(.chip-go, :disabled):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
 @media (min-width: 1100px) and (min-height: 521px) {
   :root {
     --col: 500px;
@@ -1092,7 +1685,7 @@ body {
     --col: min(56vw, 720px);
   }
   .has-many .tasks {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1300px) and (min-height: 760px) {
@@ -1155,6 +1748,21 @@ body {
   .page-focus .stage + * {
     margin-top: 20px;
   }
+  .step {
+    min-height: 120px;
+    margin-top: 16px;
+    padding: 12px 20px;
+  }
+  .step-clock {
+    font-size: 48px;
+    line-height: 54px;
+  }
+  .page-just2 .stage + * {
+    margin-top: 16px;
+  }
+  .actions:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
   .page-tools {
     --col: 52vw;
   }
@@ -1177,5 +1785,33 @@ body {
   }
   .page-dump .thoughts {
     margin-top: 12px;
+  }
+  .toast-place,
+  .screen:not(:has(~ .nav)) ~ .toast-place {
+    inset: auto var(--pad) 12px auto;
+    max-width: calc(48vw - 2 * var(--pad));
+  }
+  .app:has(.toast) .page-inner {
+    padding-bottom: 20px;
+  }
+}
+
+/* The smallest of them: no room for Biscuit beside the collection. The kennel stays. */
+@media (min-width: 600px) and (max-width: 739px) and (max-height: 520px) {
+  .page-bones .puppy {
+    display: none;
+  }
+}
+
+/* Windows high contrast: chosen and done keep their own colors, or they would look like the rest. */
+@media (forced-colors: active) {
+  .check,
+  .choice,
+  .nav-tab,
+  .track,
+  .gift,
+  .habit,
+  .switch-track {
+    forced-color-adjust: none;
   }
 }

@@ -1,12 +1,25 @@
 import { useState } from 'react'
-import { firstUnfinished, go, hasBoneToday, isDone, makeItTiny, openTask, todayList, toggleDone } from '../actions'
+import {
+  awakeOn, bringToToday, firstUnfinished, go, hasBoneToday, isDone, makeItTiny, openTask, todayList, toggleDone, whenText,
+} from '../actions'
 import { Bone } from '../components/Bone'
 import { Header, Page } from '../components/Page'
 import { Hill, Puppy, Stage, Sun } from '../components/Scene'
-import { COPY } from '../day'
-import { useStore, type Task } from '../store'
+import { LIMIT, todayCopy } from '../day'
+import { today, useStore, type Task } from '../store'
 
-function TaskRow({ task, earned }: { task: Task; earned: boolean }) {
+const REPEATS = { daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every week' }
+
+function Text({ task, note }: { task: Task; note: string }) {
+  return (
+    <span className="task-text">
+      <span className="task-title">{task.title}</span>
+      {note && <span className="task-note">{note}</span>}
+    </span>
+  )
+}
+
+function TaskRow({ task, earned, open }: { task: Task; earned: boolean; open: boolean }) {
   const done = isDone(task)
   return (
     <li className="task">
@@ -22,11 +35,23 @@ function TaskRow({ task, earned }: { task: Task; earned: boolean }) {
         </svg>
       </button>
       <button type="button" className="task-open" onClick={() => openTask(task.id)}>
-        <span className="task-text">
-          <span className="task-title">{task.title}</span>
-          {task.note && <span className="task-note">{task.note}</span>}
-        </span>
+        <Text task={task} note={open ? 'You are on this one' : task.note || (task.repeat ? REPEATS[task.repeat] : '')} />
         <Bone scale={0.6} variant={earned ? 'earned' : 'saved'} />
+      </button>
+    </li>
+  )
+}
+
+/** A resting task can be opened, or asked to come to the top of today. */
+function RestingRow({ task }: { task: Task }) {
+  const wakes = awakeOn(task)
+  return (
+    <li className="task is-resting">
+      <button type="button" className="task-open" onClick={() => openTask(task.id)}>
+        <Text task={task} note={wakes && wakes > today() ? `Back ${whenText(wakes)}` : task.note} />
+      </button>
+      <button type="button" className="chip" aria-label={`Do today: ${task.title}`} onClick={() => bringToToday(task.id)}>
+        Do today
       </button>
     </li>
   )
@@ -35,17 +60,19 @@ function TaskRow({ task, earned }: { task: Task; earned: boolean }) {
 export function Today() {
   const s = useStore()
   const [showResting, setShowResting] = useState(false)
-  const { level, visible, resting } = todayList(s)
-  const n = resting.length
+  const { level, visible, resting, asleep } = todayList(s)
+  const away = [...resting, ...asleep]
+  const n = away.length
   const nothingLeft = !firstUnfinished(s)
+  const { title, sub } = todayCopy(level, Math.min(visible.length, LIMIT[level]), nothingLeft)
 
   return (
     <Page name="today" bg="meadow" className={visible.length > 5 ? 'has-many' : ''}>
       <Sun x={338} y={46} className="sun-today" />
-      <Header base={92} title={COPY[level].title} sub={COPY[level].sub} />
+      <Header base={92} title={title} sub={sub} />
       <ul className="tasks">
         {visible.map((t) => (
-          <TaskRow key={t.id} task={t} earned={hasBoneToday(s, t.id)} />
+          <TaskRow key={t.id} task={t} earned={hasBoneToday(s, t.id)} open={s.session?.taskId === t.id} />
         ))}
         {visible.length === 0 && <li className="card empty">Nothing here yet. One tiny thing is plenty.</li>}
       </ul>
@@ -72,8 +99,8 @@ export function Today() {
       </div>
       {showResting && n > 0 && (
         <ul className="tasks tasks-resting">
-          {resting.map((t) => (
-            <TaskRow key={t.id} task={t} earned={hasBoneToday(s, t.id)} />
+          {away.map((t) => (
+            <RestingRow key={t.id} task={t} />
           ))}
         </ul>
       )}

@@ -70,7 +70,7 @@ button {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid var(--line);
+  outline: 3px solid var(--text);
   outline-offset: 2px;
 }
 

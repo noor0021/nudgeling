@@ -1,16 +1,32 @@
 import { useState, type FormEvent } from 'react'
-import { deleteTask, go, openTask, saveTask } from '../actions'
+import { deleteTask, go, openTask, restUntil, saveTask, tomorrow } from '../actions'
 import { Header, Page } from '../components/Page'
 import { Hill, Puppy, Stage } from '../components/Scene'
-import type { Task } from '../store'
+import { radioKeys, radioProps } from '../components/radio'
+import { StepList } from '../components/StepList'
+import type { Repeat, Task } from '../store'
+
+const REPEATS: { value: Repeat | undefined; label: string }[] = [
+  { value: undefined, label: 'Just once' },
+  { value: 'daily', label: 'Every day' },
+  { value: 'weekdays', label: 'Weekdays' },
+  { value: 'weekly', label: 'Every week' },
+]
 
 export function TaskForm({ task }: { task?: Task }) {
   const [title, setTitle] = useState(task?.title ?? '')
   const [note, setNote] = useState(task?.note ?? '')
-  const [step, setStep] = useState(task?.step ?? '')
+  const [steps, setSteps] = useState(task?.steps ?? [])
+  const [asked, setAsked] = useState(0)
+  const [repeat, setRepeat] = useState(task?.repeat)
+  const [from, setFrom] = useState(task?.from && task.from >= tomorrow() ? task.from : '')
+  const [opened, setOpened] = useState(false)
+  const more = opened || !!repeat || !!from
   const [confirming, setConfirming] = useState(false)
 
   const leave = () => (task ? openTask(task.id) : go({ name: 'today' }))
+
+  const save = () => saveTask(task?.id, { title: title.trim() || task!.title, note, steps, repeat, from })
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -18,7 +34,7 @@ export function TaskForm({ task }: { task?: Task }) {
       document.getElementById('task-title')?.focus()
       return
     }
-    saveTask(task?.id, { title, note, step })
+    save()
     leave()
   }
 
@@ -41,7 +57,10 @@ export function TaskForm({ task }: { task?: Task }) {
           maxLength={60}
           autoComplete="off"
           placeholder="Read 2 pages"
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            setTitle(e.target.value)
+            setAsked(0) // another task, other ideas
+          }}
         />
         <label className="label" htmlFor="task-note">
           A little note <span className="optional">if you like</span>
@@ -55,25 +74,66 @@ export function TaskForm({ task }: { task?: Task }) {
           placeholder="Biology, chapter 4"
           onChange={(e) => setNote(e.target.value)}
         />
-        <label className="label" htmlFor="task-step">
-          First tiny step <span className="optional">if you like</span>
-        </label>
-        <input
-          id="task-step"
-          className="input"
-          value={step}
-          maxLength={60}
-          autoComplete="off"
-          placeholder="Open your book to chapter 4"
-          onChange={(e) => setStep(e.target.value)}
-        />
+        <StepList title={title} steps={steps} onChange={setSteps} asked={asked} onAsk={setAsked} />
+
+        {!more && (
+          <button type="button" className="link link-start" onClick={() => setOpened(true)}>
+            Repeat it, or let it rest first
+          </button>
+        )}
+        {more && (
+          <>
+            <span className="label" id="repeat-label">
+              How often?
+            </span>
+            <div className="choices" role="radiogroup" aria-labelledby="repeat-label" onKeyDown={radioKeys}>
+              {REPEATS.map((r) => (
+                <button
+                  key={r.label}
+                  type="button"
+                  {...radioProps(repeat === r.value)}
+                  autoFocus={opened && repeat === r.value}
+                  className="choice"
+                  onClick={() => setRepeat(r.value)}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <label className="label" htmlFor="task-from">
+              Let it rest until <span className="optional">if you like</span>
+            </label>
+            <input
+              id="task-from"
+              type="date"
+              className="input"
+              value={from}
+              min={tomorrow()}
+              onChange={(e) => setFrom(e.target.value)}
+            />
+            <p className="small hint">It appears that day. It can never be late.</p>
+          </>
+        )}
+
         <button type="submit" className="btn btn-primary r24 form-save">
           {task ? 'Save' : 'Add it'}
         </button>
         {task && !confirming && (
-          <button type="button" className="link link-centre" onClick={() => setConfirming(true)}>
-            Delete this task
-          </button>
+          <>
+            <button
+              type="button"
+              className="link link-centre"
+              onClick={() => {
+                save()
+                restUntil(task.id, tomorrow())
+              }}
+            >
+              Rest until tomorrow
+            </button>
+            <button type="button" className="link link-centre" onClick={() => setConfirming(true)}>
+              Delete this task
+            </button>
+          </>
         )}
         {task && confirming && (
           <div className="card confirm" role="group" aria-label="Delete this task">

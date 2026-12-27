@@ -4,7 +4,7 @@ export type TrackId = 'soft' | 'puppy' | 'rain'
 let ctx: AudioContext | null = null
 let cleanup: (() => void) | null = null
 
-function getCtx(): AudioContext | null {
+export function getCtx(): AudioContext | null {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
   if (!AC) return null
   ctx ??= new AC()
@@ -108,4 +108,16 @@ export function play(id: TrackId) {
 export function stop() {
   cleanup?.()
   cleanup = null
+}
+
+/** Three soft notes for the end of a timer. Quiet on purpose: an ending, not an alarm. */
+export function chime() {
+  const c = getCtx()
+  if (!c) return
+  void c.resume()
+  const m = c.createGain()
+  m.gain.value = 0.7
+  m.connect(c.destination)
+  ;[523.25, 659.25, 783.99].forEach((f, i) => tone(c, m, f, c.currentTime + 0.05 + i * 0.22, 1.6, 0.22, 'sine', 0.02))
+  window.setTimeout(() => m.disconnect(), 2600)
 }

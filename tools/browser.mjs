@@ -3,7 +3,9 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const SITE = process.env.URL ?? 'http://localhost:5173/'
-export const URL = `${SITE}app/`
+export const APP = `${SITE}app/`
+/** The sample day of the design, apart from real data. */
+export const URL = `${APP}?demo`
 
 /** Playwright's own browser if installed, else any Chromium already in its cache (or $CHROME). */
 export async function launch(args = []) {

@@ -1,3 +1,4 @@
+import { go } from '../actions'
 import { Bone } from '../components/Bone'
 import { Kennel } from '../components/Kennel'
 import { Header, Page } from '../components/Page'
@@ -42,7 +43,7 @@ export function Bones() {
         {full ? 'Biscuit has a new kennel. Saved bones stay.' : `${more} more for a new kennel. Saved bones stay.`}
       </p>
       <Stage
-        from={563} to={844} min={236} ground={700.2} cx={225} boost={1.2}
+        from={563} to={712} min={140} ground={700.2} cx={225} boost={1.2}
         hills={
           <>
             <Hill y={572} />
@@ -55,6 +56,14 @@ export function Bones() {
           <Kennel isNew={full} />
         </Prop>
       </Stage>
+      <div className="grass">
+        <button type="button" className="chip" onClick={() => go({ name: 'wardrobe' })}>
+          Dress up Biscuit
+        </button>
+        <button type="button" className="chip" onClick={() => go({ name: 'lookback' })}>
+          Look back
+        </button>
+      </div>
     </Page>
   )
 }

@@ -1,11 +1,11 @@
-import { go, openTask, pickOne, todayList } from '../actions'
+import { go, isDone, openTask, pickOne, todayList } from '../actions'
 import { Header, Page } from '../components/Page'
 import { Hill, Puppy, Stage } from '../components/Scene'
 import { useStore } from '../store'
 
 export function Pick() {
   const s = useStore()
-  const open = todayList(s).visible.filter((t) => !t.doneOn)
+  const open = todayList(s).visible.filter((t) => !isDone(t))
   const picked = open.find((t) => t.id === s.pickId)
   const none = open.length === 0
 

@@ -1,7 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './styles.css'
-import { App } from './App'
+import { goOffline } from './offline'
+import { App } from './ready'
+
+goOffline()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

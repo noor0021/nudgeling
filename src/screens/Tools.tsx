@@ -2,7 +2,7 @@ import { go, makeItTiny } from '../actions'
 import { Biscuit } from '../components/Biscuit'
 import { Header, Page } from '../components/Page'
 import { Hill, Puppy, Stage } from '../components/Scene'
-import { getState, type RouteName } from '../store'
+import { getState, useStore, type RouteName } from '../store'
 
 const TILES: { name: string; hint: string; tile: string; to: RouteName | 'tiny' }[] = [
   { name: 'Music', hint: 'Feeling down?', tile: 'lavender', to: 'down' },
@@ -17,9 +17,10 @@ const TILES: { name: string; hint: string; tile: string; to: RouteName | 'tiny' 
 ]
 
 export function Tools() {
+  const { focusLength } = useStore().settings
   return (
     <Page name="tools" bg="linen">
-      <Header base={80} title="Toolbox" sub="Pick what helps right now." />
+      <Header base={80} title="Toolbox" sub="Pick what helps right now." action={{ label: 'Settings', onClick: () => go({ name: 'settings' }) }} />
       <div className="tiles">
         {TILES.map((t) => (
           <button
@@ -30,7 +31,7 @@ export function Tools() {
             onClick={() => (t.to === 'tiny' ? makeItTiny(getState()) : go({ name: t.to }))}
           >
             <span className="tile-name">{t.name}</span>
-            <span className="small">{t.hint}</span>
+            <span className="small">{t.to === 'focus' ? `${focusLength} min, then rest` : t.hint}</span>
           </button>
         ))}
         <div className="tile-puppy">

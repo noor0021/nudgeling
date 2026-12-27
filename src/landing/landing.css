@@ -1,7 +1,7 @@
-@import '../base.css';
+/* Loaded after styles.css, which the tour needs: names that both use are kept to .landing here. */
 
 /* One screen, never scrolls: the name and Biscuit side by side on the hills, and a way in. */
-html {
+html:has(.landing) {
   background: var(--hill-dark);
 }
 .landing {
@@ -29,13 +29,13 @@ html {
   align-items: flex-end;
   gap: calc(var(--f) * 0.06);
 }
-h1 {
+.landing h1 {
   position: relative;
   font: 600 var(--f) / 1 var(--head);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-h1 span {
+.landing h1 span {
   display: inline-block;
   transform-origin: 50% 86%;
 }
@@ -66,35 +66,36 @@ h1 span {
   margin-top: clamp(16px, 5vh, 48px);
   text-decoration: none;
 }
-.sun {
+.landing .sun {
   position: absolute;
   top: clamp(16px, 7vh, 72px);
   left: 14vw;
+  scale: none;
 }
 
 /* ---------- hills ---------- */
-.hill {
+.landing .hill {
   position: absolute;
   left: 50%;
   width: 100vw;
   translate: -50% 0;
   pointer-events: none;
 }
-.hill svg {
+.landing .hill svg {
   display: block;
   width: 100%;
   height: calc(var(--f) * 0.7);
 }
-.hill div {
+.landing .hill div {
   height: 100vh;
   margin-top: -1px;
   background: currentColor;
 }
-.far {
+.landing .far {
   top: calc(100% - var(--f) * 1.15);
   color: var(--hill-light);
 }
-.near {
+.landing .near {
   top: calc(100% - var(--f) * 0.6);
   color: var(--hill-dark);
 }
@@ -218,18 +219,28 @@ h1 span {
 
 /*
  * The arrival. Everything above is how it ends, so skipping it (or reduced motion) just shows that.
- *   0.1s name   1.0s run   2.2s nudge   2.4s bark, bark   3.2s sit, tongue out   3.3s the button
- * The barks are at the same times as in arrival.ts.
+ *   is-naming    0.1s the name grows
+ *   is-calling   only when the browser is silent: "Call Biscuit" waits for a click
+ *   is-arriving  0s run   1.2s nudge   1.4s bark, bark   2.2s sit, tongue out   2.3s Start
+ * arrival.ts plays the bark when the woof animation starts.
  */
-.is-waiting h1,
-.is-waiting .seat,
-.is-waiting .start {
+.is-naming :is(.seat, .start),
+.is-calling .seat {
   opacity: 0;
 }
+.is-calling .seat,
+.is-naming .start,
+.is-arriving .start {
+  pointer-events: none;
+}
+.is-calling .start {
+  animation: appear 0.3s ease-out;
+}
+.is-naming h1 span {
+  animation: grow 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.1s + var(--i) * 0.055s) backwards;
+}
 .is-arriving h1 span {
-  animation:
-    grow 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.1s + var(--i) * 0.055s) backwards,
-    nudge 0.45s ease-out calc(2.12s + (8 - var(--i)) * 0.03s);
+  animation: nudge 0.45s ease-out calc(1.12s + (8 - var(--i)) * 0.03s);
 }
 @keyframes grow {
   from {
@@ -246,7 +257,7 @@ h1 span {
   }
 }
 .is-arriving .seat {
-  animation: arrive 1.2s cubic-bezier(0.25, 0.25, 0.65, 1) 1s backwards;
+  animation: arrive 1.2s cubic-bezier(0.25, 0.25, 0.65, 1) backwards;
 }
 @keyframes arrive {
   from {
@@ -256,8 +267,8 @@ h1 span {
 }
 .is-arriving .runner {
   animation:
-    bound 0.3s ease-in-out 1s 4,
-    settle 0.4s ease-out 3.2s;
+    bound 0.3s ease-in-out 4,
+    settle 0.4s ease-out 2.2s;
 }
 @keyframes settle {
   0% {
@@ -271,10 +282,10 @@ h1 span {
   transform-origin: 43.5% 100%;
 }
 .is-arriving .as-run {
-  animation: on-feet 3.2s;
+  animation: on-feet 2.2s;
 }
 .is-arriving .as-sit {
-  animation: off-feet 3.2s;
+  animation: off-feet 2.2s;
 }
 @keyframes on-feet {
   from,
@@ -289,27 +300,27 @@ h1 span {
   }
 }
 .is-arriving .leg-front {
-  animation: gallop 0.3s linear 1s 4;
+  animation: gallop 0.3s linear 4;
 }
 .is-arriving .leg-back {
-  animation: gallop 0.3s linear 1s 4 reverse;
+  animation: gallop 0.3s linear 4 reverse;
 }
 .is-arriving .as-run .biscuit-ear {
-  animation: flap 0.3s ease-in-out 1s 4;
+  animation: flap 0.3s ease-in-out 4;
 }
 .is-arriving .as-run .biscuit-head {
-  animation: bark-head 0.32s ease-out 2.4s 2;
+  animation: bark-head 0.32s ease-out 1.4s 2;
 }
 .is-arriving .as-run .biscuit-bark {
-  animation: bark-mouth 0.32s 2.4s 2;
+  animation: bark-mouth 0.32s 1.4s 2;
 }
 .is-arriving .woof {
-  animation: woof 1.1s ease-out 2.4s;
+  animation: woof 1.1s ease-out 1.4s;
 }
 .is-arriving .as-sit .biscuit-tongue {
   animation:
-    stick-out 0.35s ease-out 3.35s backwards,
-    pant 0.45s ease-in-out 3.7s infinite alternate;
+    stick-out 0.35s ease-out 2.35s backwards,
+    pant 0.45s ease-in-out 2.7s infinite alternate;
 }
 @keyframes stick-out {
   from {
@@ -317,7 +328,7 @@ h1 span {
   }
 }
 .is-arriving .start {
-  animation: appear 0.5s ease-out 3.3s backwards;
+  animation: appear 0.5s ease-out 2.3s backwards;
 }
 @keyframes appear {
   from {

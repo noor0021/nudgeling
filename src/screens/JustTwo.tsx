@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { TWO, endSession, go, hasBoneToday, startSession, stepFor } from '../actions'
+import { TWO, endSession, go, hasBoneToday, hasMoreSteps, nextStep, startSession, stepFor } from '../actions'
 import { Bone } from '../components/Bone'
 import { Header, Page } from '../components/Page'
 import { Hill, Prop, Puppy, Stage } from '../components/Scene'
-import { useStore, type Task } from '../store'
+import { GIFTS } from '../day'
+import { today, useStore, type Task } from '../store'
 import { startTimer, useTimer } from '../timer'
 
 export function JustTwo({ task, tiny }: { task: Task; tiny: boolean }) {
@@ -12,10 +13,22 @@ export function JustTwo({ task, tiny }: { task: Task; tiny: boolean }) {
   // Only play the fetch when Start is tapped here, not again after a refresh.
   const [fetching, setFetching] = useState(false)
 
-  const started = s.session?.taskId === task.id
+  // Left open over night: the clock may run out, but a new day is a new start with its own bone.
+  const started = s.session?.taskId === task.id && (s.session.day === today() || timer.running)
   const step = stepFor(task, started ? s.session!.tiny : tiny)
   const hadBone = hasBoneToday(s, task.id)
   const finished = started && !timer.running
+  const more = hasMoreSteps(task)
+  // With one step of its own the card reads as in the PDF. Otherwise it says what this is about.
+  const n = task.steps.length
+  const where = n !== 1 && (
+    <p className="step-count">
+      <span>{task.title}</span>
+      {n > 1 && <span>{`Step ${task.stepAt + 1} of ${n}`}</span>}
+    </p>
+  )
+  // Said once, with the fetch: what this bone brought.
+  const gift = fetching && (s.bones === 12 ? { name: 'new kennel' } : GIFTS.find((g) => g.at === s.bones))
 
   function start() {
     setFetching(!hadBone)
@@ -36,17 +49,21 @@ export function JustTwo({ task, tiny }: { task: Task; tiny: boolean }) {
       <section className="card step" aria-live="polite">
         {!started && (
           <>
+            {where}
             <h2 className="step-text">{step}</h2>
             <p className="step-sub">{hadBone ? 'Biscuit saved this bone today.' : 'Starting earns the bone.'}</p>
           </>
         )}
         {started && !finished && (
           <>
+            {where}
             <p className="step-small">{step}</p>
             <div className="step-clock" role="timer" aria-live="off">
               {timer.text}
             </div>
-            <p className="step-sub">You started. That earned the bone.</p>
+            <p className="step-sub">
+              {gift ? `You started. Biscuit got a ${gift.name.toLowerCase()}!` : 'You started. That earned the bone.'}
+            </p>
           </>
         )}
         {finished && (
@@ -74,21 +91,25 @@ export function JustTwo({ task, tiny }: { task: Task; tiny: boolean }) {
           {started && <Bone scale={0.75} className="mouth-bone" />}
         </Puppy>
       </Stage>
-      <div className={finished ? 'actions' : 'actions is-sticky'}>
+      <div className={`actions ${finished ? '' : 'is-sticky'} ${started && more ? 'is-pair' : ''}`}>
         {!started && (
           <button type="button" className="btn btn-primary r28" onClick={start}>
             {hadBone ? 'Start again' : 'Start and fetch a bone'}
           </button>
         )}
-        {started && !finished && (
+        {started && !finished && !more && (
           <button type="button" className="btn btn-primary r28" onClick={() => endSession(task.id, true)}>
             I’m done
           </button>
         )}
-        {finished && (
+        {(finished || (started && more)) && (
           <>
-            <button type="button" className="btn btn-primary r28" onClick={() => startTimer('two', TWO)}>
-              Keep going
+            <button
+              type="button"
+              className="btn btn-primary r28"
+              onClick={() => (more ? nextStep(task.id) : startTimer('two', TWO))}
+            >
+              {more ? 'Next tiny step' : 'Keep going'}
             </button>
             <button type="button" className="btn r28" onClick={() => endSession(task.id, true)}>
               I’m done

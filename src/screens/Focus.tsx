@@ -1,16 +1,19 @@
 import { firstUnfinished, oneThing, setFocusMode } from '../actions'
 import { Header, Page } from '../components/Page'
+import { useRain } from '../components/useRain'
 import { Hill, Puppy, Stage } from '../components/Scene'
 import { useStore } from '../store'
 import { MIN, clearTimer, pauseTimer, startTimer, useTimer } from '../timer'
 
-const LENGTH = { focus: 25 * MIN, break: 5 * MIN }
 const R = 128
 const AROUND = 2 * Math.PI * R
 
 export function Focus() {
   const s = useStore()
   const mode = s.focusMode
+  const { focusLength } = s.settings
+  const LENGTH = { focus: focusLength * MIN, break: 5 * MIN }
+  const rain = useRain()
   const resting = mode === 'break'
   const t = useTimer(mode, LENGTH[mode])
 
@@ -33,7 +36,7 @@ export function Focus() {
       ? 'Break is over, whenever you like.'
       : 'Break time. Biscuit is resting too.'
     : t.finished
-      ? '25 minutes. That really counts.'
+      ? `${t.minutes} minutes. That really counts.`
       : oneThing(firstUnfinished(s))
 
   function main() {
@@ -53,7 +56,7 @@ export function Focus() {
 
   return (
     <Page name="focus" bg="cream" className="one-line-sub">
-      <Header base={80} title="Focus time" sub={sub} />
+      <Header base={80} title="Focus time" sub={sub} action={rain} />
       <div className="ring">
         <svg viewBox="0 0 270 270" aria-hidden="true">
           <circle cx="135" cy="135" r={R} fill="#FFFDF8" stroke="#DCEBD9" strokeWidth="14" />
@@ -94,7 +97,7 @@ export function Focus() {
             className="btn btn-48"
             onClick={resting ? backToFocus : takeBreak}
           >
-            {resting ? 'Focus 25' : 'Break 5'}
+            {resting ? `Focus ${focusLength}` : 'Break 5'}
           </button>
         </div>
       </div>
